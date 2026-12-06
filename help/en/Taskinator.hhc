@@ -11,6 +11,10 @@
     <param name="Name" value="Custom sounds">
     <param name="Local" value="sounds.htm">
   </object></li>
+  <li><object type="text/sitemap">
+    <param name="Name" value="Contacts">
+    <param name="Local" value="contacts.htm">
+  </object></li>
 </ul>
 </body>
 </html>

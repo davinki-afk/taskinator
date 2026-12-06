@@ -26,6 +26,7 @@ namespace Taskinator
         private TodoItem pendingClick;
         private bool updatingSelection;
 
+        // Configures an owner-drawn list box for task rows.
         public TaskListBox()
         {
             AccessibleName = L10n.Get(TextId.Tasks);
@@ -46,6 +47,7 @@ namespace Taskinator
 
         internal sealed class SearchResult
         {
+            // Associates a search match with its task, owning list, and optional subtask.
             internal SearchResult(TodoList list, TodoItem task, TodoSubtask subtask = null)
             {
                 List = list;
@@ -64,6 +66,7 @@ namespace Taskinator
             public string Title { get; private set; }
             internal bool Expanded { get; private set; }
 
+            // Stores the completed-task count and section expansion state.
             internal CompletedTasksHeader(int count, bool expanded)
             {
                 Title = L10n.Format(TextId.CompletedTasks, count);
@@ -73,6 +76,7 @@ namespace Taskinator
 
         internal sealed class SubtaskRow
         {
+            // Associates a subtask row with its parent task.
             internal SubtaskRow(TodoItem parent, TodoSubtask subtask)
             {
                 Parent = parent;
@@ -84,16 +88,19 @@ namespace Taskinator
             public string Title { get { return Subtask.Title; } }
         }
 
+        // Returns the index of the last row belonging to a task and its expanded subtasks.
         internal int LastTaskRow(int index)
         {
             return HasExpandedSubtasks(index) ? index + TaskAt(index).Subtasks.Count : index;
         }
 
+        // Checks whether the task row is followed by visible subtasks.
         private bool HasExpandedSubtasks(int index)
         {
             return index + 1 < Items.Count && Items[index + 1] is SubtaskRow;
         }
 
+        // Returns the task represented by a row, when the row represents a task.
         internal TodoItem TaskAt(int index)
         {
             if (index < 0 || index >= Items.Count)
@@ -105,6 +112,7 @@ namespace Taskinator
             return result == null ? Items[index] as TodoItem : result.Task;
         }
 
+        // Collects the tasks represented by the selected rows.
         internal TodoItem[] SelectedTasks()
         {
             return SelectedItems.OfType<TodoItem>().ToArray();
@@ -115,6 +123,7 @@ namespace Taskinator
             get { return SelectedItems.Count == 1 ? SelectedItem as SubtaskRow : null; }
         }
 
+        // Replaces the current selection with a single row.
         internal void SelectOnly(int index)
         {
             ClearSelected();
@@ -124,11 +133,13 @@ namespace Taskinator
             }
         }
 
+        // Selects all task rows in the list.
         internal void SelectAllTasks()
         {
             SetTaskSelection(null);
         }
 
+        // Updates row selection to match the supplied set of tasks.
         internal void SetTaskSelection(HashSet<TodoItem> tasks)
         {
             updatingSelection = true;
@@ -153,6 +164,7 @@ namespace Taskinator
             OnSelectedIndexChanged(EventArgs.Empty);
         }
 
+        // Notifies selection listeners when selection updates are no longer suppressed.
         protected override void OnSelectedIndexChanged(EventArgs e)
         {
             if (!updatingSelection)
@@ -161,6 +173,7 @@ namespace Taskinator
             }
         }
 
+        // Refreshes the tag lookup and clears cached tag widths.
         public void SetTags(IEnumerable<TodoTag> tags)
         {
             tagsById.Clear();
@@ -174,6 +187,7 @@ namespace Taskinator
             }
         }
 
+        // Calculates row height for headers, tasks, subtasks, and search results.
         protected override void OnMeasureItem(MeasureItemEventArgs e)
         {
             int lines = 1;
@@ -201,12 +215,14 @@ namespace Taskinator
             e.ItemHeight = Font.Height * lines + VerticalPadding * 2;
         }
 
+        // Clears cached text measurements when the list font changes.
         protected override void OnFontChanged(EventArgs e)
         {
             tagWidths.Clear();
             base.OnFontChanged(e);
         }
 
+        // Draws the background and content appropriate to the row type.
         protected override void PaintRow(DrawItemEventArgs e)
         {
             if (e.Index < 0 || e.Index >= Items.Count)
@@ -232,11 +248,11 @@ namespace Taskinator
             SubtaskRow child = Items[e.Index] as SubtaskRow;
             if (result != null && result.Subtask != null)
             {
-                DrawSubtask(e, result.Subtask, titleColor, rowBackground, result);
+                DrawSubtask(e, result.Subtask, titleColor, rowBackground, selected || highContrast, result);
             }
             else if (child != null)
             {
-                DrawSubtask(e, child.Subtask, titleColor, rowBackground);
+                DrawSubtask(e, child.Subtask, titleColor, rowBackground, selected || highContrast);
             }
             else if (task == null)
             {
@@ -250,6 +266,7 @@ namespace Taskinator
             base.PaintRow(e);
         }
 
+        // Draws the completed section's caption, count, and expansion indicator.
         private static void DrawCompletedHeader(DrawItemEventArgs e, CompletedTasksHeader header, Color color)
         {
             ThemeStyle theme = ThemeStyle.Current;
@@ -263,6 +280,7 @@ namespace Taskinator
             TextRenderer.DrawText(e.Graphics, header.Title, e.Font, GetTextBounds(e), color, RowTextFlags);
         }
 
+        // Draws an arrow for the expanded or collapsed state.
         private static void DrawDisclosureArrow(Graphics graphics, int x, int y, bool expanded, Color color)
         {
             Point[] arrow = expanded
@@ -274,8 +292,9 @@ namespace Taskinator
             }
         }
 
+        // Draws a subtask checkbox, title, and optional description.
         private void DrawSubtask(DrawItemEventArgs e, TodoSubtask subtask, Color color, Color background,
-            SearchResult result = null)
+            bool selectedOrHighContrast, SearchResult result = null)
         {
             Rectangle bounds = GetTextBounds(e);
             bounds.X += SubtaskIndent;
@@ -290,7 +309,8 @@ namespace Taskinator
                 if (!String.IsNullOrWhiteSpace(subtask.Description))
                 {
                     bounds.Offset(0, bounds.Height);
-                    DrawTaskLine(e.Graphics, SingleLinePreview(subtask.Description), SearchQuery, font, bounds, color, background);
+                    Color descriptionColor = selectedOrHighContrast ? color : Color.DimGray;
+                    DrawTaskLine(e.Graphics, SingleLinePreview(subtask.Description), SearchQuery, font, bounds, descriptionColor, background);
                 }
             }
             if (result != null)
@@ -305,6 +325,7 @@ namespace Taskinator
             }
         }
 
+        // Draws the task checkbox, text, and associated metadata.
         private void DrawTask(DrawItemEventArgs e, TodoItem task, TodoList list, Color titleColor, Color rowBackground, bool selectedOrHighContrast)
         {
             CheckBoxState state = task.IsComplete ? CheckBoxState.CheckedNormal : CheckBoxState.UncheckedNormal;
@@ -323,6 +344,7 @@ namespace Taskinator
             }
         }
 
+        // Calculates the row space available for text content.
         private static Rectangle GetTextBounds(DrawItemEventArgs e)
         {
             return new Rectangle(
@@ -332,6 +354,7 @@ namespace Taskinator
                 e.Font.Height);
         }
 
+        // Lays out and draws the title, description, and other task details.
         private void DrawTaskText(DrawItemEventArgs e, TodoItem task, TodoList list, Font font, Color titleColor, Color descriptionColor, Color rowBackground)
         {
             Rectangle textBounds = GetTextBounds(e);
@@ -376,6 +399,7 @@ namespace Taskinator
             }
         }
 
+        // Draws the scheduled reminder time in the task row.
         private void DrawReminder(Graphics graphics, TodoItem task, Font font, Rectangle bounds, Color color, Color background)
         {
             string time = ReminderSchedule.FormatLocalTime(task.ReminderUtc.Value);
@@ -385,6 +409,7 @@ namespace Taskinator
             DrawTaskLine(graphics, reminder, HighlightReminder ? time : null, font, bounds, color, background);
         }
 
+        // Draws the source list icon and name beside a search result.
         private static void DrawListContext(DrawItemEventArgs e, TodoList list, string text, Rectangle bounds, Color color)
         {
             if (bounds.Width > 20)
@@ -397,12 +422,14 @@ namespace Taskinator
             }
         }
 
+        // Finds the next case-insensitive occurrence of a query in the supplied text.
         internal static int FindSearchText(string text, string query, int startIndex = 0)
         {
             return String.IsNullOrEmpty(text) || String.IsNullOrEmpty(query) ? -1 :
                 L10n.Culture.CompareInfo.IndexOf(text, query, startIndex, CompareOptions.IgnoreCase);
         }
 
+        // Draws one line of text and highlights the visible query matches.
         private static void DrawTaskLine(Graphics graphics, string text, string query, Font font, Rectangle bounds,
             Color textColor, Color background, int colorIndex = -1, bool isTag = false)
         {
@@ -466,12 +493,14 @@ namespace Taskinator
             }
         }
 
+        // Measures the rendered width of a line of text.
         private static int MeasureTextWidth(Graphics graphics, string text, Font font)
         {
             return text.Length == 0 ? 0 : TextRenderer.MeasureText(graphics, text, font,
                 new Size(int.MaxValue, int.MaxValue), RowTextFlags & ~TextFormatFlags.EndEllipsis).Width;
         }
 
+        // Paints the row background and returns the color used behind its contents.
         private static Color DrawRowBackground(DrawItemEventArgs e, bool selected, bool themedSelection, bool highContrast)
         {
             if (themedSelection)
@@ -498,6 +527,7 @@ namespace Taskinator
             return alternate;
         }
 
+        // Draws tags that fit within the available row width.
         private void DrawTags(DrawItemEventArgs e, TodoTag[] tags, Font font, Rectangle bounds,
             Color textColor, Color background, bool useTagColor)
         {
@@ -534,6 +564,7 @@ namespace Taskinator
             }
         }
 
+        // Measures and caches the width of a tag.
         private int GetTagWidth(DrawItemEventArgs e, TodoTag tag)
         {
             int width;
@@ -545,21 +576,25 @@ namespace Taskinator
             return width;
         }
 
+        // Checks whether a task has a displayable description.
         private static bool HasDescription(TodoItem task)
         {
             return !String.IsNullOrWhiteSpace(task.Description);
         }
 
+        // Returns the task description as a single-line preview.
         internal static string GetDescription(TodoItem task)
         {
             return SingleLinePreview(task.Description);
         }
 
+        // Normalizes text for display on one line.
         internal static string SingleLinePreview(string text)
         {
             return (text ?? String.Empty).Trim().Replace("\r\n", " ").Replace('\r', ' ').Replace('\n', ' ');
         }
 
+        // Resolves the task's tag identifiers to their current tags.
         private IEnumerable<TodoTag> GetTags(TodoItem task)
         {
             foreach (string id in task.TagIds)
@@ -572,6 +607,7 @@ namespace Taskinator
             }
         }
 
+        // Preserves an extended selection during a potential drag or checkbox click.
         protected override void WndProc(ref Message m)
         {
             if (SelectionMode == SelectionMode.MultiExtended &&
@@ -622,6 +658,7 @@ namespace Taskinator
             base.WndProc(ref m);
         }
 
+        // Clears deferred click state when the list loses mouse capture.
         protected override void OnMouseCaptureChanged(EventArgs e)
         {
             if (!Capture)
@@ -631,6 +668,7 @@ namespace Taskinator
             base.OnMouseCaptureChanged(e);
         }
 
+        // Handles clicks on expansion controls and task completion checkboxes.
         protected override void OnMouseClick(MouseEventArgs e)
         {
             base.OnMouseClick(e);
@@ -658,6 +696,7 @@ namespace Taskinator
             }
         }
 
+        // Handles double-clicks that activate a row.
         protected override void OnMouseDoubleClick(MouseEventArgs e)
         {
             base.OnMouseDoubleClick(e);
@@ -687,6 +726,7 @@ namespace Taskinator
             }
         }
 
+        // Handles keyboard selection, expansion, activation, and completion actions.
         protected override void OnKeyDown(KeyEventArgs e)
         {
             int index = SelectedIndex;
@@ -731,6 +771,7 @@ namespace Taskinator
             base.OnKeyDown(e);
         }
 
+        // Calculates the bounds of a task checkbox within its row.
         private static Rectangle GetCheckBoxBounds(Graphics graphics, Rectangle rowBounds)
         {
             Size size = CheckBoxRenderer.GetGlyphSize(graphics, CheckBoxState.UncheckedNormal);
@@ -741,6 +782,7 @@ namespace Taskinator
                 size.Height);
         }
 
+        // Calculates the bounds of a subtask checkbox within its row.
         private static Rectangle GetSubtaskCheckBoxBounds(Graphics graphics, Rectangle rowBounds, int fontHeight)
         {
             Size size = CheckBoxRenderer.GetGlyphSize(graphics, CheckBoxState.UncheckedNormal);
@@ -748,6 +790,7 @@ namespace Taskinator
                 rowBounds.Top + VerticalPadding + (fontHeight - size.Height) / 2, size.Width, size.Height);
         }
 
+        // Finds the row and its bounds at a client point.
         private int GetRowIndexAt(Point location, out Rectangle rowBounds)
         {
             int index = IndexFromPoint(location);
@@ -761,6 +804,7 @@ namespace Taskinator
             return rowBounds.Contains(location) ? index : NoMatches;
         }
 
+        // Tests whether the pointer is inside a task checkbox.
         internal bool IsCheckBoxHit(Rectangle rowBounds, Point location)
         {
             using (Graphics graphics = CreateGraphics())
@@ -771,6 +815,7 @@ namespace Taskinator
             }
         }
 
+        // Tests whether the pointer is inside a subtask checkbox.
         private bool IsSubtaskCheckBoxHit(Rectangle rowBounds, Point location)
         {
             using (Graphics graphics = CreateGraphics())
@@ -781,6 +826,7 @@ namespace Taskinator
             }
         }
 
+        // Tests whether the pointer is inside a task's subtask disclosure control.
         internal bool IsSubtaskToggleHit(int index, Rectangle bounds, Point location)
         {
             TodoItem task = Items[index] as TodoItem;
@@ -792,6 +838,7 @@ namespace Taskinator
             return location.X >= bounds.Left + TextInset && location.Y >= top && location.Y < top + Font.Height;
         }
 
+        // Raises the request to expand or collapse a task's subtasks.
         private void ToggleSubtasks(TodoItem task)
         {
             Action<TodoItem> toggled = SubtasksToggled;
@@ -801,6 +848,7 @@ namespace Taskinator
             }
         }
 
+        // Raises the activation event for the currently selected row.
         private void ActivateSelectedRow()
         {
             EventHandler activated = TaskActivated;
@@ -810,6 +858,7 @@ namespace Taskinator
             }
         }
 
+        // Dispatches a completion or expansion action for the given row.
         private void ToggleRow(int index)
         {
             if (Items[index] is SearchResult)

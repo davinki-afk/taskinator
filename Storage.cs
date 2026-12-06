@@ -12,6 +12,7 @@ namespace Taskinator
         private readonly string fileName;
         private bool preserveUnreadableFile;
 
+        // Resolves the data file path in the current user's application data folder.
         public Storage()
         {
             string folder = Path.Combine(
@@ -20,6 +21,7 @@ namespace Taskinator
             fileName = Path.Combine(folder, "lists.xml");
         }
 
+        // Loads the saved task store or returns an empty store and reports any read error.
         public TodoStore Load(out string error)
         {
             error = null;
@@ -44,6 +46,7 @@ namespace Taskinator
             }
         }
 
+        // Reads an XML import and validates its record identifiers.
         internal static TodoStore ImportXml(string path)
         {
             XmlDocument document = new XmlDocument { PreserveWhitespace = true, XmlResolver = null };
@@ -80,17 +83,20 @@ namespace Taskinator
             }
         }
 
+        // Checks that all record identifiers are present and unique.
         private static bool UniqueIds(IEnumerable<string> ids)
         {
             HashSet<string> seen = new HashSet<string>();
             return ids.All(id => !String.IsNullOrWhiteSpace(id) && seen.Add(id));
         }
 
+        // Creates the error reported for invalid XML records.
         private static InvalidDataException InvalidXmlRecords()
         {
             return new InvalidDataException(L10n.Get(TextId.InvalidXmlRecords));
         }
 
+        // Opens an XML reader with external resource resolution disabled.
         private static XmlReader OpenXml(string path)
         {
             return XmlReader.Create(File.OpenRead(path), new XmlReaderSettings
@@ -101,6 +107,7 @@ namespace Taskinator
             });
         }
 
+        // Deserializes the store and normalizes data written by earlier versions.
         private static TodoStore ReadStore(XmlReader reader)
         {
             XmlSerializer serializer = new XmlSerializer(typeof(TodoStore));
@@ -139,6 +146,7 @@ namespace Taskinator
             return store;
         }
 
+        // Saves the current store and retains a backup of the previous data.
         public void Save(TodoStore store)
         {
             string folder = Path.GetDirectoryName(fileName);
@@ -152,11 +160,13 @@ namespace Taskinator
             preserveUnreadableFile = false;
         }
 
+        // Exports a store as XML to the given path.
         internal static void ExportXml(string path, TodoStore store)
         {
             WriteXml(path, store, null);
         }
 
+        // Serializes a store to XML through the shared file-writing routine.
         private static void WriteXml(string path, TodoStore store, string backup)
         {
             XmlSerializer serializer = new XmlSerializer(typeof(TodoStore));
@@ -170,6 +180,7 @@ namespace Taskinator
             }, backup);
         }
 
+        // Writes a temporary file before publishing it, optionally retaining a backup of the previous file.
         internal static void WriteFile(string path, Action<Stream> write, string backup = null)
         {
             string destination = Path.GetFullPath(path);

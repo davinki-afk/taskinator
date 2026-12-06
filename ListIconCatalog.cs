@@ -10,6 +10,7 @@ namespace Taskinator
         private readonly string caption;
         private readonly TextId? captionKey;
 
+        // Creates an icon option with an explicit display caption.
         public ListIconOption(string key, string caption, Image image)
         {
             Key = key;
@@ -17,6 +18,7 @@ namespace Taskinator
             Image = image;
         }
 
+        // Creates an icon option with a localized caption key.
         internal ListIconOption(string key, TextId captionKey, Image image)
             : this(key, String.Empty, image)
         {
@@ -38,6 +40,7 @@ namespace Taskinator
         private static readonly IDictionary<string, Image> images = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
         private static readonly Lazy<Bitmap> fallback = new Lazy<Bitmap>(SystemIcons.Application.ToBitmap);
 
+        // Checks whether a key identifies a supported list icon.
         internal static bool IsValidKey(string key)
         {
             return String.IsNullOrEmpty(key) ||
@@ -45,6 +48,7 @@ namespace Taskinator
                  key.EndsWith(".png", StringComparison.OrdinalIgnoreCase));
         }
 
+        // Builds the list of icons available in the picker.
         public static IList<ListIconOption> GetOptions()
         {
             if (options != null)
@@ -74,6 +78,7 @@ namespace Taskinator
             return options;
         }
 
+        // Returns a cached icon, loading it or using the fallback as needed.
         public static Image GetImage(string key)
         {
             if (String.IsNullOrEmpty(key))
@@ -98,6 +103,7 @@ namespace Taskinator
             return fallback.Value;
         }
 
+        // Loads an icon image from disk for use in the catalog.
         private static Image LoadImage(string key, string file)
         {
             Image image;

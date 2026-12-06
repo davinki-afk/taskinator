@@ -37,19 +37,24 @@ namespace Taskinator
         [StructLayout(LayoutKind.Sequential, Size = 32)]
         private struct PaintReserved { }
 
+        // Starts a Win32 paint operation and retrieves its drawing context.
         [DllImport("user32.dll", ExactSpelling = true)]
         private static extern IntPtr BeginPaint(IntPtr window, out PaintStruct paint);
 
+        // Ends the Win32 paint operation started by BeginPaint.
         [DllImport("user32.dll", ExactSpelling = true)]
         private static extern bool EndPaint(IntPtr window, ref PaintStruct paint);
 
+        // Copies a rectangle of pixels between device contexts.
         [DllImport("gdi32.dll", ExactSpelling = true)]
         private static extern bool BitBlt(IntPtr target, int x, int y, int width, int height,
             IntPtr source, int sourceX, int sourceY, int operation);
 
+        // Sends a window message synchronously and returns its result.
         [DllImport("user32.dll", ExactSpelling = true, EntryPoint = "SendMessageW")]
         private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr wParam, IntPtr lParam);
 
+        // Routes paint and scrolling messages through the buffered drawing path.
         protected override void WndProc(ref Message m)
         {
             if (m.Msg == EraseBackgroundMessage)
@@ -122,6 +127,7 @@ namespace Taskinator
             m.Result = IntPtr.Zero;
         }
 
+        // Defers native item drawing to the next buffered frame.
         protected sealed override void OnDrawItem(DrawItemEventArgs e)
         {
             // Queue native focus, selection and scroll drawing in the next buffered frame.
@@ -133,17 +139,20 @@ namespace Taskinator
             }
         }
 
+        // Invalidates the list when its client size changes.
         protected override void OnSizeChanged(EventArgs e)
         {
             base.OnSizeChanged(e);
             Invalidate();
         }
 
+        // Raises the standard draw event for a single row.
         protected virtual void PaintRow(DrawItemEventArgs e)
         {
             base.OnDrawItem(e);
         }
 
+        // Paints the client area into a supplied device context.
         private void PaintClientToDc(IntPtr dc)
         {
             using (Graphics graphics = Graphics.FromHdc(dc))
@@ -152,6 +161,7 @@ namespace Taskinator
             }
         }
 
+        // Paints the background and the rows that intersect the dirty area.
         private void PaintClient(Graphics graphics, Rectangle dirty)
         {
             using (SolidBrush background = new SolidBrush(BackColor))
@@ -185,6 +195,7 @@ namespace Taskinator
             }
         }
 
+        // Draws into a reusable buffer and copies the dirty area to the window.
         private void PaintBuffered(IntPtr dc, Rectangle bounds, Rectangle dirty)
         {
             Size maximum = paintBuffer.MaximumBuffer;
@@ -212,6 +223,7 @@ namespace Taskinator
             }
         }
 
+        // Releases the bitmap and graphics context used for buffering.
         protected override void Dispose(bool disposing)
         {
             base.Dispose(disposing);

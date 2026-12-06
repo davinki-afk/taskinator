@@ -1,13 +1,15 @@
 ﻿; Compile with Inno Setup 5.6.1 (Unicode).
-; Taskinator\ contains the extracted contents of Taskinator.zip.
+; Taskinator\ contains the extracted contents of Taskinator-Release.zip.
 
 [Setup]
 AppId=Taskinator
 AppName=Taskinator
+AppPublisher=Nordy
+AppPublisherURL=https://davincis23.xyz
 AppVersion=1.0
 VersionInfoVersion=1.0
 VersionInfoTextVersion=1.0
-VersionInfoDescription=DaVINCI.s23.xyz
+VersionInfoDescription=Taskinator
 DefaultDirName={pf}\Taskinator
 DefaultGroupName=Taskinator
 DisableProgramGroupPage=yes
@@ -62,6 +64,7 @@ const
   FrameworkKey = 'SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full';
   StartupKey = 'Software\Microsoft\Windows\CurrentVersion\Run';
 
+// Removes the current user's startup entry if it belongs to this installation.
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
   Command: String;
@@ -77,6 +80,7 @@ begin
     end;
 end;
 
+// Checks for a supported .NET Framework installation before setup proceeds.
 function InitializeSetup(): Boolean;
 var
   Installed: Cardinal;

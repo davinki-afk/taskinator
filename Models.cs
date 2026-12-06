@@ -9,6 +9,7 @@ namespace Taskinator
     [Serializable]
     public class TodoStore
     {
+        // Creates an empty store with the default application settings.
         public TodoStore()
         {
             Lists = new List<TodoList>();
@@ -40,11 +41,13 @@ namespace Taskinator
         public bool MuteNonReminderSounds { get; set; }
         public List<ShortcutBinding> ShortcutOverrides { get; set; }
 
+        // Omits shortcut overrides from XML when there are none.
         public bool ShouldSerializeShortcutOverrides()
         {
             return ShortcutOverrides.Count != 0;
         }
 
+        // Merges missing tags, lists, and tasks from another store by ID.
         internal void AddMissing(TodoStore source)
         {
             HashSet<string> tagIds = new HashSet<string>(Tags.Select(tag => tag.Id));
@@ -77,6 +80,7 @@ namespace Taskinator
             }
         }
 
+        // Removes task references to tags that are absent from the store.
         internal void RemoveMissingTags()
         {
             HashSet<string> activeTags = new HashSet<string>();
@@ -111,6 +115,7 @@ namespace Taskinator
     [Serializable]
     public class TodoTag
     {
+        // Creates a tag with a new identifier and default color.
         public TodoTag()
         {
             Id = Guid.NewGuid().ToString("N");
@@ -120,6 +125,7 @@ namespace Taskinator
         public string Name { get; set; }
         public int ColorIndex { get; set; }
 
+        // Returns the tag name for display.
         public override string ToString()
         {
             return Name ?? String.Empty;
@@ -129,6 +135,7 @@ namespace Taskinator
     [Serializable]
     public class TodoList
     {
+        // Creates a list with a new identifier and an empty task collection.
         public TodoList()
         {
             Id = Guid.NewGuid().ToString("N");
@@ -140,6 +147,7 @@ namespace Taskinator
         public string IconKey { get; set; }
         public List<TodoItem> Items { get; set; }
 
+        // Returns the list name for display.
         public override string ToString()
         {
             return Name;
@@ -149,6 +157,7 @@ namespace Taskinator
     [Serializable]
     public class TodoItem
     {
+        // Creates a task with a new identifier and initializes its collections.
         public TodoItem()
         {
             Id = Guid.NewGuid().ToString("N");
@@ -177,16 +186,19 @@ namespace Taskinator
         [DefaultValue(false)]
         public bool MainReminderDelivered { get; set; }
 
+        // Writes the reminder time to XML only when one is scheduled.
         public bool ShouldSerializeReminderUtc()
         {
             return ReminderUtc.HasValue;
         }
 
+        // Writes the subtasks to XML only when the task has subtasks.
         public bool ShouldSerializeSubtasks()
         {
             return Subtasks.Count != 0;
         }
 
+        // Copies the task while replacing its tag references.
         internal TodoItem WithTags(List<string> tagIds)
         {
             TodoItem copy = (TodoItem)MemberwiseClone();

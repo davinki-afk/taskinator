@@ -9,18 +9,23 @@ namespace Taskinator
 {
     internal static class Win32xxTheme
     {
+        // Defines the signature of the native gradient drawing export.
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate int DrawGradient(IntPtr dc, int left, int top, int right, int bottom, int start, int end);
 
+        // Defines the signature of the native drawing cleanup export.
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void EndDrawing();
 
+        // Loads a native Windows library and returns its module handle.
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
         private static extern IntPtr LoadLibraryW(string path);
 
+        // Looks up an exported function address in a loaded library.
         [DllImport("kernel32.dll", CharSet = CharSet.Ansi, ExactSpelling = true)]
         private static extern IntPtr GetProcAddress(IntPtr module, string name);
 
+        // Releases a reference to a loaded native library.
         [DllImport("kernel32.dll", ExactSpelling = true)]
         private static extern bool FreeLibrary(IntPtr module);
 
@@ -30,6 +35,7 @@ namespace Taskinator
         private static bool loadAttempted;
         private static readonly Version MinimumNativeVersion = new Version(6, 1);
 
+        // Attempts to draw the gradient using the optional native painter.
         internal static bool TryPaint(Graphics graphics, Rectangle bounds, Color start, Color end)
         {
             using (Matrix transform = graphics.Transform)
@@ -62,6 +68,7 @@ namespace Taskinator
             }
         }
 
+        // Loads the native library and binds its drawing and cleanup exports.
         private static void LoadPainter()
         {
             loadAttempted = true;
@@ -91,6 +98,7 @@ namespace Taskinator
             endDrawing = (EndDrawing)Marshal.GetDelegateForFunctionPointer(endAddress, typeof(EndDrawing));
         }
 
+        // Shuts down the native painter and releases its library.
         internal static void Shutdown()
         {
             if (module != IntPtr.Zero)

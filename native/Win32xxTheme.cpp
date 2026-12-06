@@ -3,6 +3,7 @@
 // Both exports are called from the WinForms UI thread while its COM apartment is active.
 static Win32xx::CWinApp* app = NULL;
 
+// Paints a gradient into the supplied device context and reports success to the caller.
 extern "C" int __cdecl DrawThemeGradient(
     HDC hdc, int left, int top, int right, int bottom, COLORREF start, COLORREF end)
 {
@@ -24,6 +25,7 @@ extern "C" int __cdecl DrawThemeGradient(
     }
 }
 
+// Releases the Win32xx application instance used by the gradient painter.
 extern "C" void __cdecl EndThemeDrawing()
 {
     delete app;

@@ -14,6 +14,7 @@ namespace Taskinator
         private readonly NumericUpDown advanceAmount;
         private readonly ComboBox advanceUnit;
 
+        // Builds the reminder controls and populates them from the task.
         public TaskReminderEditor(TodoItem item)
         {
             AccessibleName = L10n.Get(TextId.Reminder);
@@ -94,6 +95,7 @@ namespace Taskinator
             UpdateControls(this, EventArgs.Empty);
         }
 
+        // Validates the selected local time and returns the UTC schedule or a validation error.
         public string ReadSchedule(out DateTime? utc, out int advanceMinutes)
         {
             utc = null;
@@ -130,16 +132,19 @@ namespace Taskinator
             return null;
         }
 
+        // Truncates a date and time to minute precision.
         private static DateTime AtMinute(DateTime time)
         {
             return time.Date.AddMinutes(time.Hour * 60 + time.Minute);
         }
 
+        // Refreshes the advance controls when the selected unit changes.
         private void AdvanceUnit_Changed(object sender, EventArgs e)
         {
             advanceAmount.Maximum = Int32.MaxValue / ReminderSchedule.MinutesPerUnit[advanceUnit.SelectedIndex];
         }
 
+        // Updates which reminder fields can be edited.
         private void UpdateControls(object sender, EventArgs e)
         {
             bool enabled = reminderCheckBox.Checked;

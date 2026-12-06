@@ -14,11 +14,13 @@ namespace Taskinator
         public static readonly int[] MinutesPerUnit = { 1, 60, 1440 };
         private static readonly TextId[] Units = { TextId.Minutes, TextId.Hours, TextId.Days };
 
+        // Returns the localized labels for the available advance-reminder units.
         public static string[] GetUnitNames()
         {
             return Array.ConvertAll(Units, L10n.Get);
         }
 
+        // Updates the reminder schedule and resets delivery flags when the schedule changes.
         public static void Update(TodoItem task, DateTime? utc, int advanceMinutes)
         {
             bool timeChanged = task.ReminderUtc != utc;
@@ -35,6 +37,7 @@ namespace Taskinator
             task.ReminderAdvanceMinutes = advanceMinutes;
         }
 
+        // Determines whether an undelivered main or advance reminder is due.
         public static ReminderKind GetDue(TodoItem task, DateTime nowUtc)
         {
             if (task.IsComplete || !task.ReminderUtc.HasValue || task.MainReminderDelivered)
@@ -55,6 +58,7 @@ namespace Taskinator
             return ReminderKind.None;
         }
 
+        // Chooses the largest advance-reminder unit that represents the interval exactly.
         public static int GetUnitIndex(int minutes)
         {
             for (int i = MinutesPerUnit.Length - 1; i > 0; i--)
@@ -67,12 +71,14 @@ namespace Taskinator
             return 0;
         }
 
+        // Converts a UTC reminder time to local time and formats it for display.
         public static string FormatLocalTime(DateTime utc)
         {
             DateTime local = utc.ToLocalTime();
             return local.ToString("d", L10n.Culture) + local.ToString(" HH:mm", L10n.Culture);
         }
 
+        // Formats the advance interval using its corresponding unit.
         public static string FormatAdvance(int minutes)
         {
             int unit = GetUnitIndex(minutes);

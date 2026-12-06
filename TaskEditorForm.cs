@@ -30,11 +30,13 @@ namespace Taskinator
             }
         }
 
+        // Opens a task editor with an empty tag catalog.
         public TaskEditorForm(TodoItem item)
             : this(item, new TodoTag[0])
         {
         }
 
+        // Builds the task editor with the task's current values and available tags.
         public TaskEditorForm(TodoItem item, IEnumerable<TodoTag> tags)
         {
             const int margin = 8;
@@ -271,12 +273,14 @@ namespace Taskinator
         public DateTime? ReminderUtc { get; private set; }
         public int ReminderAdvanceMinutes { get; private set; }
 
+        // Places focus in the title field when the editor opens.
         protected override void OnShown(EventArgs e)
         {
             base.OnShown(e);
             titleTextBox.Focus();
         }
 
+        // Builds the subtask list and its editing controls.
         private Panel CreateSubtasksPanel(Rectangle bounds)
         {
             const int buttonWidth = 110;
@@ -321,6 +325,7 @@ namespace Taskinator
             return panel;
         }
 
+        // Opens the subtask editor to add a subtask or update an existing one.
         private void EditSubtask(int index)
         {
             bool isNew = index < 0;
@@ -346,6 +351,7 @@ namespace Taskinator
             }
         }
 
+        // Validates the task fields and reminder schedule before accepting the changes.
         private void OkButton_Click(object sender, EventArgs e)
         {
             if (TaskTitle.Length == 0)
@@ -369,6 +375,7 @@ namespace Taskinator
             ReminderAdvanceMinutes = advanceMinutes;
         }
 
+        // Draws a title-color choice with its palette swatch.
         private void TitleColorComboBox_DrawItem(object sender, DrawItemEventArgs e)
         {
             e.DrawBackground();
@@ -399,6 +406,7 @@ namespace Taskinator
             private const int CheckBoxInset = 1;
             private bool suppressMouseCheck;
 
+            // Intercepts mouse messages so that only checkbox clicks change a tag's checked state.
             protected override void WndProc(ref Message message)
             {
                 bool buttonClick = message.Msg == LeftButtonDownMessage || message.Msg == LeftButtonUpMessage ||
@@ -423,6 +431,7 @@ namespace Taskinator
                 }
             }
 
+            // Suppresses check-state changes triggered by clicks outside the checkbox.
             protected override void OnItemCheck(ItemCheckEventArgs e)
             {
                 if (suppressMouseCheck)
@@ -433,6 +442,7 @@ namespace Taskinator
                 base.OnItemCheck(e);
             }
 
+            // Tests whether the mouse position falls inside a tag checkbox.
             private bool IsCheckBoxHit(IntPtr mousePosition)
             {
                 int position = mousePosition.ToInt32();
@@ -461,6 +471,7 @@ namespace Taskinator
             internal const int ColumnWidth = 164;
             private readonly TodoTag tag;
 
+            // Wraps a tag for use as an entry in the tag checklist.
             internal TagEntry(TodoTag tag)
             {
                 this.tag = tag;
@@ -474,6 +485,7 @@ namespace Taskinator
                 get { return tag.Id; }
             }
 
+            // Paints the selected color in the preview control.
             protected override void OnPaint(PaintEventArgs e)
             {
                 Color background = SystemColors.Window;

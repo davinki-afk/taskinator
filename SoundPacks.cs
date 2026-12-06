@@ -20,9 +20,11 @@ namespace Taskinator
         private static readonly string Root = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "sounds");
         private static readonly string ImportedRoot = Path.Combine(Root, ImportedFolder);
 
+        // Plays a sound through the Windows multimedia API.
         [DllImport("winmm.dll", EntryPoint = "PlaySoundW", CharSet = CharSet.Unicode, ExactSpelling = true)]
         private static extern bool PlaySound(string sound, IntPtr module, uint flags);
 
+        // Lists the sound packs available to the application.
         internal static List<string> GetFolders()
         {
             HashSet<string> names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -34,6 +36,7 @@ namespace Taskinator
             return folders;
         }
 
+        // Adds available sound-pack folder names from the specified root.
         private static void AddFolders(string root, HashSet<string> folders)
         {
             try
@@ -62,6 +65,7 @@ namespace Taskinator
             }
         }
 
+        // Copies a sound pack into a staging directory and publishes it after a successful copy.
         internal static string ImportFolder(string source)
         {
             source = Path.GetFullPath(source).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
@@ -113,6 +117,7 @@ namespace Taskinator
             }
         }
 
+        // Removes a custom sound pack from use and deletes its files.
         internal static void DeleteFolder(string folder)
         {
             if (!IsCustomFolder(folder))
@@ -127,6 +132,7 @@ namespace Taskinator
             DeleteTree(temporary);
         }
 
+        // Checks whether a folder name can refer to a custom sound pack.
         private static bool IsCustomFolder(string folder)
         {
             return !String.IsNullOrEmpty(folder) &&
@@ -137,17 +143,20 @@ namespace Taskinator
                 !folder.StartsWith(TemporaryPrefix, StringComparison.OrdinalIgnoreCase);
         }
 
+        // Looks for the sound pack in the import folder before using the bundled folder path.
         private static string GetCustomPath(string folder)
         {
             string imported = Path.Combine(ImportedRoot, folder);
             return Directory.Exists(imported) ? imported : Path.Combine(Root, folder);
         }
 
+        // Creates a temporary directory path under the supplied parent.
         private static string TemporaryDirectory(string parent)
         {
             return Path.Combine(parent, TemporaryPrefix + Guid.NewGuid().ToString("N"));
         }
 
+        // Recursively copies a sound pack into the destination directory.
         private static void CopyFolder(string source, string destination)
         {
             CheckCopyEntry(source);
@@ -163,6 +172,7 @@ namespace Taskinator
             }
         }
 
+        // Rejects filesystem entries that are unsafe to follow during a copy.
         private static void CheckCopyEntry(string path)
         {
             if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
@@ -171,6 +181,7 @@ namespace Taskinator
             }
         }
 
+        // Deletes a directory tree without traversing reparse points.
         private static void DeleteTree(string directory)
         {
             if ((File.GetAttributes(directory) & FileAttributes.ReparsePoint) == 0)
@@ -192,6 +203,7 @@ namespace Taskinator
             Directory.Delete(directory);
         }
 
+        // Plays the requested sound from the selected pack or the default pack.
         internal static void Play(string folder, string fileName)
         {
             if (IsCustomFolder(folder) && TryPlay(GetCustomPath(folder), fileName))
@@ -202,6 +214,7 @@ namespace Taskinator
             TryPlay(Path.Combine(Root, DefaultFolder), fileName);
         }
 
+        // Attempts to play the specified file from a sound-pack directory.
         private static bool TryPlay(string directory, string fileName)
         {
             string path = Path.Combine(directory, fileName);

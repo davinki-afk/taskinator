@@ -22,6 +22,7 @@ namespace Taskinator
         private int markerRow = ListBox.NoMatches;
         private DropPlacement markerPlacement;
 
+        // Registers mouse, drag-and-drop, and marker events for a list box.
         private void EnableRowDragging(ListBox listBox)
         {
             listBox.AllowDrop = true;
@@ -34,6 +35,7 @@ namespace Taskinator
             listBox.DragDrop += RowDrag_Drop;
         }
 
+        // Records a potential drag when the pointer presses an eligible row.
         private void RowDrag_MouseDown(object sender, MouseEventArgs e)
         {
             pressedRow = null;
@@ -58,6 +60,7 @@ namespace Taskinator
             dragThreshold = new Rectangle(e.X - size.Width / 2, e.Y - size.Height / 2, size.Width, size.Height);
         }
 
+        // Starts a row drag once the pointer moves beyond the drag threshold.
         private void RowDrag_MouseMove(object sender, MouseEventArgs e)
         {
             if (e.Button != MouseButtons.Left)
@@ -105,6 +108,7 @@ namespace Taskinator
             }
         }
 
+        // Finds the list row whose bounds contain the pointer.
         private static int RowAtPoint(ListBox listBox, Point point)
         {
             int row = listBox.IndexFromPoint(point);
@@ -113,6 +117,7 @@ namespace Taskinator
                 : ListBox.NoMatches;
         }
 
+        // Determines the target row and whether the drop goes before, after, or onto it.
         private int GetDropRow(ListBox listBox, Point point, out DropPlacement placement)
         {
             placement = DropPlacement.Before;
@@ -184,6 +189,7 @@ namespace Taskinator
                 ? row : ListBox.NoMatches;
         }
 
+        // Calculates the row offset needed to insert a dragged item at the target.
         private static int ReorderOffset(int oldRow, int targetRow, DropPlacement placement)
         {
             int insertion = targetRow + (placement == DropPlacement.After ? 1 : 0);
@@ -191,6 +197,7 @@ namespace Taskinator
             return newRow - oldRow;
         }
 
+        // Validates the current drop target and updates the insertion marker.
         private void RowDrag_Over(object sender, DragEventArgs e)
         {
             e.Effect = DragDropEffects.None;
@@ -209,6 +216,7 @@ namespace Taskinator
             }
         }
 
+        // Applies a valid drop to the task or list order.
         private void RowDrag_Drop(object sender, DragEventArgs e)
         {
             RowDrag_Over(sender, e);
@@ -242,6 +250,7 @@ namespace Taskinator
             }
         }
 
+        // Reorders the dragged tasks relative to the target task.
         private void DropTasks(TodoItem target, DropPlacement placement)
         {
             HashSet<TodoItem> selected = new HashSet<TodoItem>(draggedTasks);
@@ -256,6 +265,7 @@ namespace Taskinator
             }
         }
 
+        // Scrolls the target list while the pointer is near a visible edge.
         private void RowDrag_Scroll(object sender, EventArgs e)
         {
             ListBox listBox = hoveredListBox;
@@ -290,6 +300,7 @@ namespace Taskinator
             SetDropMarker(listBox, row, placement);
         }
 
+        // Updates the drop marker and invalidates the affected rows.
         private void SetDropMarker(ListBox listBox, int row, DropPlacement placement)
         {
             if (row >= 0 && listBox == tasksListBox && placement == DropPlacement.After)
@@ -317,6 +328,7 @@ namespace Taskinator
             }
         }
 
+        // Draws the drop indicator for the current target row.
         private void RowDrag_DrawMarker(object sender, DrawItemEventArgs e)
         {
             if (e.Index < 0 || sender != hoveredListBox || e.Index != markerRow)

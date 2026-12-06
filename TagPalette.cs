@@ -28,26 +28,31 @@ namespace Taskinator
             TextId.Blue, TextId.Magenta, TextId.Aqua, TextId.White
         };
 
+        // Returns the localized names of the colors in the palette.
         public static string[] GetColorNames()
         {
             return Array.ConvertAll(ColorNameKeys, L10n.Get);
         }
 
+        // Returns the localized label for a palette index.
         public static string GetColorName(int index)
         {
             return L10n.Get(ColorNameKeys[index]);
         }
 
+        // Normalizes an out-of-range palette index.
         public static int ValidIndex(int index)
         {
             return HasColor(index) ? index : DefaultIndex;
         }
 
+        // Checks whether the index represents a visible color.
         public static bool HasColor(int index)
         {
             return index >= 0 && index < Colors.Length;
         }
 
+        // Draws the color swatch and returns the bounds available for the tag text.
         public static Rectangle DrawSwatch(Graphics graphics, Rectangle bounds, int index)
         {
             Rectangle swatch = new Rectangle(bounds.Left, bounds.Top + (bounds.Height - SwatchSize) / 2, SwatchSize, SwatchSize);
@@ -59,12 +64,14 @@ namespace Taskinator
             return Rectangle.FromLTRB(bounds.Left + TextInset, bounds.Top, bounds.Right, bounds.Bottom);
         }
 
+        // Measures the width needed for a tag's text and swatch.
         public static int MeasureTag(Graphics graphics, TodoTag tag, Font font)
         {
             return TextInset + TextRenderer.MeasureText(graphics, tag.ToString(), font,
                 new Size(int.MaxValue, int.MaxValue), LabelFlags).Width;
         }
 
+        // Draws a tag with its swatch and label.
         public static void DrawTag(Graphics graphics, TodoTag tag, Font font, Rectangle bounds,
             Color textColor, Color background, bool useTagColor = true)
         {
@@ -74,6 +81,7 @@ namespace Taskinator
                 useBlackBackgroundForBrightColors: true);
         }
 
+        // Draws text in the selected palette color with contrast adjustments for readability.
         public static void DrawColoredText(Graphics graphics, string text, Font font, Rectangle bounds,
             int index, Color defaultColor, Color background, TextFormatFlags flags, bool useBlackBackgroundForBrightColors = false)
         {
@@ -95,11 +103,13 @@ namespace Taskinator
             }
         }
 
+        // Calculates relative luminance from the color's linear RGB components.
         private static double GetLuminance(Color color)
         {
             return 0.2126 * Linearize(color.R) + 0.7152 * Linearize(color.G) + 0.0722 * Linearize(color.B);
         }
 
+        // Converts one sRGB component to linear light.
         private static double Linearize(byte component)
         {
             double value = component / 255.0;

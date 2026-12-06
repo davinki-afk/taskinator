@@ -32,6 +32,7 @@ namespace Taskinator
         private Dictionary<TextId, Keys> shortcuts;
         private List<TodoList> lists;
 
+        // Builds the settings dialog from the current store.
         public SettingsForm(TodoStore store)
         {
             ThemeStyle.StyleDialog(this);
@@ -280,6 +281,7 @@ namespace Taskinator
             CancelButton = cancelButton;
         }
 
+        // Collects the edited settings and tasks into the store returned to the caller.
         public TodoStore GetStore()
         {
             return new TodoStore
@@ -304,6 +306,7 @@ namespace Taskinator
             };
         }
 
+        // Reloads the list of sound packs and selects the requested folder when available.
         private void RefreshSoundFolders(string selectedFolder)
         {
             List<string> folders = SoundPacks.GetFolders();
@@ -315,6 +318,7 @@ namespace Taskinator
             soundFolderComboBox.EndUpdate();
         }
 
+        // Prompts for a folder, imports it as a sound pack, and refreshes the selection.
         private void ImportSoundFolder_Click(object sender, EventArgs e)
         {
             using (FolderBrowserDialog dialog = new FolderBrowserDialog
@@ -340,6 +344,7 @@ namespace Taskinator
             }
         }
 
+        // Confirms deletion of the selected custom sound pack and refreshes the available packs.
         private void DeleteSoundFolder_Click(object sender, EventArgs e)
         {
             string folder = soundFolderComboBox.SelectedItem as string;
@@ -365,6 +370,7 @@ namespace Taskinator
             }
         }
 
+        // Builds the shortcut controls and handles assignment and reset actions.
         private Panel CreateShortcutsPanel(Rectangle bounds)
         {
             Panel panel = new Panel { Bounds = bounds };
@@ -431,6 +437,7 @@ namespace Taskinator
         {
             private readonly Func<Keys, bool> assign;
 
+            // Creates a shortcut field with a callback for new key combinations.
             internal ShortcutBox(Func<Keys, bool> assign)
             {
                 this.assign = assign;
@@ -438,11 +445,13 @@ namespace Taskinator
                 ShortcutsEnabled = false;
             }
 
+            // Shows the current binding in the shortcut field.
             internal void ShowShortcut(Keys keys)
             {
                 Text = keys == Keys.None ? "—" : KeyboardShortcuts.Format(keys);
             }
 
+            // Captures key combinations for assignment while preserving keyboard navigation.
             protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
             {
                 Keys keys = keyData == Keys.Back || keyData == Keys.Delete ? Keys.None : keyData;
@@ -459,6 +468,7 @@ namespace Taskinator
             }
         }
 
+        // Creates a settings button and wires its click action.
         private static Button CreateButton(string text, Point location, int width, EventHandler click)
         {
             Button button = new Button { Text = text, Location = location, Size = new Size(width, 25) };
@@ -466,6 +476,7 @@ namespace Taskinator
             return button;
         }
 
+        // Prompts for an import file and stages the data read from it.
         private void ImportFile(string filter, Func<string, TodoStore> read, TextId failed)
         {
             using (OpenFileDialog dialog = new OpenFileDialog { Filter = filter, RestoreDirectory = true })
@@ -487,6 +498,7 @@ namespace Taskinator
             }
         }
 
+        // Merges imported records into the settings dialog's pending store.
         private void StageImport(TodoStore imported)
         {
             TodoStore staged = GetStore();
@@ -504,6 +516,7 @@ namespace Taskinator
                 staged.Lists.Count - listCount, staged.Lists.Sum(list => list.Items.Count) - taskCount, staged.Tags.Count - tagCount);
         }
 
+        // Prompts for an export destination and writes the current data in the selected format.
         private void ExportFile(string filter, string extension, Action<string, TodoStore> export, TextId saved, TextId failed)
         {
             using (SaveFileDialog dialog = new SaveFileDialog
@@ -534,6 +547,7 @@ namespace Taskinator
             }
         }
 
+        // Draws a tag entry with its color swatch.
         private void TagsListBox_DrawItem(object sender, DrawItemEventArgs e)
         {
             e.DrawBackground();
@@ -546,11 +560,13 @@ namespace Taskinator
             }
         }
 
+        // Updates the tag actions when the selected tag changes.
         private void TagsListBox_SelectedIndexChanged(object sender, EventArgs e)
         {
             editButton.Enabled = deleteButton.Enabled = tagsListBox.SelectedIndex >= 0;
         }
 
+        // Opens the tag editor and adds the confirmed tag.
         private void AddButton_Click(object sender, EventArgs e)
         {
             using (TagEditorForm dialog = new TagEditorForm(null))
@@ -563,6 +579,7 @@ namespace Taskinator
             }
         }
 
+        // Opens the editor for the selected tag and applies the confirmed changes.
         private void EditButton_Click(object sender, EventArgs e)
         {
             TodoTag tag = tagsListBox.SelectedItem as TodoTag;
@@ -584,6 +601,7 @@ namespace Taskinator
             }
         }
 
+        // Removes the selected tag after confirmation.
         private void DeleteButton_Click(object sender, EventArgs e)
         {
             TodoTag tag = tagsListBox.SelectedItem as TodoTag;

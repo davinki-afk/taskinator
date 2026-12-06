@@ -9,6 +9,7 @@ namespace Taskinator
         private readonly TextBox nameTextBox;
         private int colorIndex;
 
+        // Builds the editor for a tag's name and color.
         public TagEditorForm(TodoTag tag)
         {
             ThemeStyle.StyleDialog(this);
@@ -79,6 +80,7 @@ namespace Taskinator
             get { return colorIndex; }
         }
 
+        // Updates the selected color when a color option is checked.
         private void Color_CheckedChanged(object sender, EventArgs e)
         {
             RadioButton swatch = (RadioButton)sender;
@@ -91,6 +93,7 @@ namespace Taskinator
             }
         }
 
+        // Validates the tag name and accepts the selected color.
         private void OkButton_Click(object sender, EventArgs e)
         {
             if (TagName.Length == 0)

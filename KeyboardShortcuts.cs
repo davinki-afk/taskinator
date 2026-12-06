@@ -26,6 +26,7 @@ namespace Taskinator
             get { return defaults.Select(binding => binding.Key); }
         }
 
+        // Loads saved shortcut overrides on top of the default bindings.
         internal static Dictionary<TextId, Keys> Load(TodoStore store)
         {
             Dictionary<TextId, Keys> bindings = CreateDefaults();
@@ -44,11 +45,13 @@ namespace Taskinator
             return assigned.Count() == assigned.Distinct().Count() ? bindings : CreateDefaults();
         }
 
+        // Creates a fresh map of the default shortcuts.
         internal static Dictionary<TextId, Keys> CreateDefaults()
         {
             return defaults.ToDictionary(binding => binding.Key, binding => binding.Value);
         }
 
+        // Returns only the shortcut bindings that differ from their defaults.
         internal static List<ShortcutBinding> GetOverrides(Dictionary<TextId, Keys> bindings)
         {
             return defaults.Where(binding => binding.Value != bindings[binding.Key])
@@ -59,6 +62,7 @@ namespace Taskinator
                 }).ToList();
         }
 
+        // Checks whether the key combination can be assigned as a shortcut.
         internal static bool IsSupported(Keys keyData)
         {
             Keys key = keyData & Keys.KeyCode;
@@ -70,16 +74,19 @@ namespace Taskinator
                  (key >= Keys.F1 && key <= Keys.F12));
         }
 
+        // Converts a shortcut to its display text.
         internal static string Format(Keys keys)
         {
             return converter.ConvertToInvariantString(keys);
         }
 
+        // Appends the shortcut text to a caption when a shortcut is assigned.
         internal static string WithShortcut(string caption, Keys keys)
         {
             return keys == Keys.None ? caption : caption + " (" + Format(keys) + ")";
         }
 
+        // Pairs an action identifier with a key combination.
         private static KeyValuePair<TextId, Keys> Binding(TextId action, Keys keys)
         {
             return new KeyValuePair<TextId, Keys>(action, keys);

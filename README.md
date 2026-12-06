@@ -1,79 +1,79 @@
 # Taskinator
 
-Taskinator — настольный менеджер задач для Windows. В нём можно вести несколько списков дел, разбивать задачи на шаги и получать напоминания в области уведомлений Windows. Списки, задачи и настройки сохраняются локально в профиле пользователя.
+Taskinator is a desktop task manager for Windows. You can maintain several to-do lists, break tasks into smaller steps, and receive reminders in the Windows notification area. Taskinator stores your lists, tasks, and settings locally in your user profile.
 
-## Списки и задачи
+## Lists and tasks
 
-1. Создайте список кнопкой «+» под панелью «Мои списки». Списку можно назначить значок, а затем переименовать его или изменить порядок списков перетаскиванием.
-2. Выберите список и нажмите «+» над панелью задач или `Ctrl+N`. В редакторе задайте название, добавьте описание, подзадачи и цветные теги. Для названия можно выбрать цвет, а для каждой подзадачи — добавить описание и отдельно отметить её выполнение.
-3. Отмечайте задачи флажками прямо в списке. Выполненные задачи собираются в сворачиваемом разделе, откуда их можно вернуть в работу или удалить. Перетаскивайте задачи внутри списка для изменения порядка или на название другого списка для переноса. Перенос также доступен через контекстное меню.
+1. Click **+** below **My lists** to create a list. You can assign an icon to the list, rename it later, and drag lists to reorder them.
+2. Select a list and click **+** above the task pane or press `Ctrl+N`. In the task editor, enter a title and add a description, subtasks, and colored tags. You can choose a color for the task title, give each subtask its own description, and mark each subtask complete individually.
+3. Use the checkboxes in the list to mark tasks complete. Completed tasks appear in a collapsible section, where you can reopen or delete them. Drag tasks within a list to reorder them, or drop them onto another list's name to move them there. You can also move tasks from the context menu.
 
-Представления **«Все задачи»** и **«Выполненные задачи»** объединяют задачи из всех списков. **«На сегодня»** и **«На неделю»** показывают задачи с напоминаниями, назначенными на текущий день или календарную неделю с понедельника по воскресенье по местному времени.
+The **All tasks** and **Completed tasks** views bring together tasks from all lists. **Today** and **This week** show tasks with reminders scheduled for the current day or the current calendar week, Monday through Sunday, in local time.
 
-Откройте **«Поиск»** (`Ctrl+F`), чтобы найти задачу по названию, описанию или тегу, а подзадачу — по названию или описанию. Результаты можно ограничить диапазоном дат напоминаний и скрыть выполненные пункты. Из результата можно перейти к задаче или подзадаче в её списке.
+Open **Search** (`Ctrl+F`) to find a task by title, description, or tag, or a subtask by title or description. You can filter results by reminder date range and hide completed items. Select a result to go to the task or subtask in its list.
 
-## Напоминания и работа в фоне
+## Reminders and background operation
 
-В редакторе задачи включите напоминание и укажите дату и время. Вариант **«Напомнить заранее»** добавляет сигнал за выбранное число минут, часов или дней до назначенного времени. Taskinator показывает уведомление и воспроизводит WAV-файл. Напоминания срабатывают для незавершённых задач, пока приложение запущено, в том числе при скрытом окне. Если назначенное время прошло, пока приложение было закрыто, основное напоминание появится после запуска.
+In the task editor, enable a reminder and set its date and time. **Early reminder** adds a second alert a specified number of minutes, hours, or days before the scheduled time. Taskinator shows a notification and plays a WAV file. Reminders go off for incomplete tasks while Taskinator is running, even if its window is hidden. If the scheduled time passes while Taskinator is closed, the main reminder appears the next time you start the app.
 
-Кнопка закрытия окна оставляет Taskinator в области уведомлений. Двойной щелчок по значку открывает окно, а команда **«Выход»** в меню значка завершает работу приложения. В настройках можно включить автозапуск при входе в Windows и выбрать, показывать ли при этом главное окно.
+Closing the window keeps Taskinator running in the notification area. Double-click its icon to reopen the window, or choose **Exit** from the icon's menu to quit. In Settings, you can have Taskinator start when you sign in to Windows and choose whether it opens the main window at startup.
 
-## Настройки и данные
+## Settings and data
 
-- **Интерфейс.** Доступны русский, английский, украинский, белорусский и казахский языки, системная тема и три цветовые схемы в стиле Office 2003. В настройках можно изменить горячие клавиши и выбрать, считать ли все задачи списка или только незавершённые.
-- **Звуки.** В разделе **«Настройки» → «Звуки»** можно выбрать или импортировать папку с WAV-файлами. `taskcomplete.wav` звучит при завершении задачи, `reminder.wav` — при заблаговременном напоминании, `alarm.wav` — в назначенное время. Для отсутствующего или невоспроизводимого файла используется соответствующий звук из `sounds/default`. Звук завершения задач можно отключить отдельно.
-- **Хранение.** Taskinator автоматически сохраняет задачи и настройки в `%APPDATA%\Taskinator\lists.xml`. Для резервной копии задач и настроек можно скопировать этот файл.
-- **Импорт и экспорт.** В разделе **«Настройки» → «Импорт и экспорт»** можно выгрузить списки, задачи, подзадачи и теги в XML или CSV в формате Taskinator. Импорт добавляет записи с новыми идентификаторами и сохраняет существующие. Чтобы применить импорт, нажмите **«ОК»**.
-- **Справка.** Команда **«Помощь» → «Справка»** открывает локальное руководство CHM на языке интерфейса.
+- **Interface.** Taskinator supports Russian, English, Ukrainian, Belarusian, and Kazakh. You can choose the system theme or one of three Office 2003-style color schemes. In Settings, you can also change keyboard shortcuts and choose whether the list counter includes all tasks or only incomplete tasks.
+- **Sounds.** Under **Settings → Sounds**, you can select or import a folder containing WAV files. `taskcomplete.wav` plays when you complete a task, `reminder.wav` plays for an early reminder, and `alarm.wav` plays at the scheduled time. If a file is missing or cannot be played, Taskinator uses the corresponding sound from `sounds/default`. You can turn off the task completion sound separately.
+- **Storage.** Taskinator automatically saves tasks and settings to `%APPDATA%\Taskinator\lists.xml`. Copy this file to back up your tasks and settings.
+- **Import and export.** Under **Settings → Import and export**, you can export lists, tasks, subtasks, and tags in Taskinator's XML or CSV format. Importing adds records with new IDs and keeps the existing records. Click **OK** to apply the import.
+- **Help.** Choose **Help → Help Topics** to open the local CHM guide in the interface language.
 
-## Библиотеки и инструменты
+## Libraries and tools
 
-| Компонент | Назначение |
+| Component | Purpose |
 | --- | --- |
-| C# и .NET Framework 4.0 | Основное приложение. `System.Core` используется для LINQ, `System.Xml` и `XmlSerializer` — для хранения и обмена данными. CSV обрабатывается кодом проекта. |
-| Windows Forms (`System.Windows.Forms`) и GDI+ (`System.Drawing`) | Окна, редакторы, значок в области уведомлений и отрисовка интерфейса. |
-| Win32 API | Воспроизведение WAV через `winmm.dll` и взаимодействие с Windows, включая активацию уже запущенного окна. |
-| Win32++ 9.6.1 | Необязательная библиотека C++ для градиента панели инструментов. Заголовки и лицензия входят в проект. На Windows 7 и новее используется DLL подходящей разрядности, если она доступна. В остальных случаях градиент рисует GDI+. [Описание нативного модуля](Taskinator/native/README.md) |
-| Microsoft HTML Help Workshop и Inno Setup | Компиляция справки CHM и упаковка установщика соответственно. |
+| C# and .NET Framework 4.0 | Main application. `System.Core` provides LINQ, while `System.Xml` and `XmlSerializer` handle data storage and exchange. The project includes its own CSV handling code. |
+| Windows Forms (`System.Windows.Forms`) and GDI+ (`System.Drawing`) | Windows, editors, the notification area icon, and interface rendering. |
+| Win32 API | WAV playback through `winmm.dll` and Windows integration, including bringing an existing app window to the foreground. |
+| Win32++ 9.6.1 | Optional C++ library by David Nash for the toolbar gradient. The project includes the headers and license. On Windows 7 and later, Taskinator uses a DLL that matches the process architecture if one is available. Otherwise, GDI+ draws the gradient. [Native module documentation](native/README.md) |
+| Microsoft HTML Help Workshop and Inno Setup | Compile the CHM help files and package the installer, respectively. |
 
-Основное приложение использует стандартные сборки .NET Framework. Устанавливать пакеты NuGet для сборки не требуется.
+The main application uses standard .NET Framework assemblies and builds without NuGet packages.
 
-## Авторы иконок и логотипа
+## Icon and logo credits
 
-- Иконки создал [Yusuke Kamiyamane](https://p.yusukekamiyamane.com/index.html.en).
-- Логотип Taskinator создал [Daniel Myslivets](https://myslivets.com/).
+- Icons by [Yusuke Kamiyamane](https://p.yusukekamiyamane.com/index.html.en).
+- Taskinator logo by [Daniel Myslivets](https://myslivets.com/).
 
-## Сборка и запуск
+## Build and run
 
-Для запуска нужна полная версия **.NET Framework 4.0** или более новая версия **4.x**. Для Windows XP SP3 используйте сборку без нативного модуля Win32++.
+Taskinator requires the full version of **.NET Framework 4.0** or a later **4.x** version. For Windows XP SP3, use a build without the native Win32++ module.
 
-### Сборка приложения
+### Build the application
 
-На Windows установите MSBuild, компилятор C# и средства разработки для **.NET Framework 4.0** с эталонными сборками (например, Visual Studio 2010). Откройте [Taskinator.sln](Taskinator.sln) и соберите конфигурацию `Release` или выполните из папки с решением в командной строке разработчика Visual Studio:
+On Windows, install MSBuild, a C# compiler, and the **.NET Framework 4.0** development tools with reference assemblies, such as those included with Visual Studio 2010. Open [Taskinator.sln](../Taskinator.sln) and build the `Release` configuration. You can also run the following command from the solution directory in a Visual Studio Developer Command Prompt.
 
 ```bat
 msbuild Taskinator\Taskinator.csproj /p:Configuration=Release /p:Platform=AnyCPU /p:BuildWin32xxTheme=false
 ```
 
-Запустите `Taskinator\bin\Release\Taskinator.exe`. Для отладочной сборки замените `Release` на `Debug`. При переносе копируйте весь выходной каталог, чтобы рядом с EXE остались папки `icons`, `lang`, `sounds` и `help`. Готовые файлы CHM копируются автоматически. Если изменили исходники справки, пересоберите `Taskinator.hhp` для нужного языка в HTML Help Workshop перед сборкой приложения.
+Run `Taskinator\bin\Release\Taskinator.exe`. For a debug build, replace `Release` with `Debug`. If you move the app, copy the entire output directory so the `icons`, `lang`, `sounds`, and `help` folders stay next to the executable. The build copies the precompiled CHM files automatically. If you edit the help source, rebuild `Taskinator.hhp` for the relevant language in HTML Help Workshop before building the app.
 
-### Сборка с Win32++
+### Build with Win32++
 
-Для нативного модуля также нужны инструменты сборки C++ для x86 и x64 и Windows SDK. В командной строке разработчика Visual Studio запустите:
+The native module also requires the x86 and x64 C++ build tools and the Windows SDK. Run the following command from the solution directory in a Visual Studio Developer Command Prompt.
 
 ```bat
 msbuild Taskinator\Taskinator.csproj /p:Configuration=Release /p:Platform=AnyCPU /p:BuildWin32xxTheme=true
 ```
 
-В выходном каталоге появятся `Win32xxTheme.x86.dll`, `Win32xxTheme.x64.dll` и `Win32xx-License.txt`.
+The output directory will contain `Win32xxTheme.x86.dll`, `Win32xxTheme.x64.dll`, and `Win32xx-License.txt`.
 
-### Сборка установщика
+### Build the installer
 
-Соберите приложение в конфигурации `Release`. Откройте командную строку в папке с `Taskinator.csproj` и обновите папку `Taskinator`, из которой сценарий установщика берёт файлы приложения. Запустите компилятор **Inno Setup 5.6.1 (Unicode)**, указав полный путь к `ISCC.exe`, если он отсутствует в `PATH`.
+Build the app in the `Release` configuration. Open a command prompt in the directory containing `Taskinator.csproj` and update the `Taskinator` folder that the installer script uses as its source. Run the **Inno Setup 5.6.1 (Unicode)** compiler. Specify the full path to `ISCC.exe` if it is missing from `PATH`.
 
 ```bat
 xcopy bin\Release Taskinator /E /I /Y
 ISCC.exe Taskinator.iss
 ```
 
-Установщик появится в `Output\Taskinator-Setup.exe`. Сценарий включает EXE, значки, переводы, стандартные звуки и CHM. Сборку с DLL Win32++ можно распространять целиком из выходного каталога MSBuild.
+The installer is written to `Output\Taskinator-Setup.exe`. The script packages the executable, icons, translations, default sounds, and CHM help files. To distribute a build with the Win32++ DLLs, you can ship the entire MSBuild output directory.

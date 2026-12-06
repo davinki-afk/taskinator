@@ -31,6 +31,7 @@ namespace Taskinator
         private static readonly CultureInfo Invariant = CultureInfo.InvariantCulture;
         private static readonly char[] QuotedCharacters = { ',', '"', '\r', '\n' };
 
+        // Exports the store's lists, tasks, subtasks, and tags to CSV.
         public static void Export(string path, TodoStore store)
         {
             Storage.WriteFile(path, delegate(Stream stream)
@@ -79,6 +80,7 @@ namespace Taskinator
             });
         }
 
+        // Reads and validates CSV records before linking tasks, lists, subtasks, and tags.
         public static TodoStore Read(string path)
         {
             List<string[]> rows;
@@ -169,6 +171,7 @@ namespace Taskinator
             return result;
         }
 
+        // Writes a task record associated with its owning list.
         private static void WriteTask(TextWriter writer, string listId, TodoItem task)
         {
             string[] row = MakeRow("task", task.Id);
@@ -185,6 +188,7 @@ namespace Taskinator
             WriteRow(writer, row);
         }
 
+        // Parses a task record into a task with its saved values.
         private static TodoItem ReadTask(string[] row)
         {
             int minutes = ReadInt(row, AdvanceMinutes);
@@ -207,6 +211,7 @@ namespace Taskinator
             };
         }
 
+        // Reads and validates a required identifier from a CSV column.
         private static string ReadId(string[] row, int column)
         {
             if (String.IsNullOrWhiteSpace(row[column]))
@@ -216,6 +221,7 @@ namespace Taskinator
             return row[column];
         }
 
+        // Validates the icon key in a CSV record.
         private static string ReadIconKey(string value)
         {
             if (!ListIconCatalog.IsValidKey(value))
@@ -225,6 +231,7 @@ namespace Taskinator
             return value;
         }
 
+        // Parses an integer field or reports its column as invalid.
         private static int ReadInt(string[] row, int column)
         {
             int value;
@@ -235,6 +242,7 @@ namespace Taskinator
             return value;
         }
 
+        // Parses a Boolean field or reports its column as invalid.
         private static bool ReadBool(string[] row, int column)
         {
             bool value;
@@ -245,6 +253,7 @@ namespace Taskinator
             return value;
         }
 
+        // Parses a date field or reports its column as invalid.
         private static DateTime ReadDate(string[] row, int column)
         {
             DateTime value;
@@ -255,6 +264,7 @@ namespace Taskinator
             return value;
         }
 
+        // Adds a record to an ID lookup and rejects duplicates.
         private static void AddUnique<T>(Dictionary<string, T> entries, string id, T value)
         {
             if (entries.ContainsKey(id))
@@ -264,11 +274,13 @@ namespace Taskinator
             entries.Add(id, value);
         }
 
+        // Creates a validation error that identifies the offending CSV column.
         private static InvalidDataException InvalidField(int column)
         {
             return new InvalidDataException(L10n.Format(TextId.InvalidCsvField, Columns[column]));
         }
 
+        // Creates a CSV record with its type and identifier populated.
         private static string[] MakeRow(string kind, string id)
         {
             string[] row = new string[Columns.Length];
@@ -277,6 +289,7 @@ namespace Taskinator
             return row;
         }
 
+        // Writes a CSV row with quoting and escaping for field values.
         private static void WriteRow(TextWriter writer, string[] row)
         {
             for (int i = 0; i < row.Length; i++)
@@ -291,6 +304,7 @@ namespace Taskinator
             writer.WriteLine();
         }
 
+        // Reads CSV records, including quoted fields that contain embedded line breaks.
         private static IEnumerable<string[]> ReadRows(TextReader reader)
         {
             List<string> row = new List<string>();

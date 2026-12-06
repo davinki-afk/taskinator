@@ -8,17 +8,75 @@ namespace Taskinator
 {
     public partial class MainForm
     {
+        private sealed class ListGroupTitle
+        {
+            private readonly TextId caption;
+
+            internal ListGroupTitle(TextId caption)
+            {
+                this.caption = caption;
+            }
+
+            public override string ToString()
+            {
+                return L10n.Get(caption);
+            }
+        }
+
+        private sealed class SidebarListBox : BufferedListBox
+        {
+            private const int LeftButtonDownMessage = 0x0201;
+            private const int LeftButtonDoubleClickMessage = 0x0203;
+            private const int ContextMenuMessage = 0x007B;
+            private int previousSelection = NoMatches;
+
+            // Keeps headings out of the selection during native keyboard navigation.
+            protected override void OnSelectedIndexChanged(EventArgs e)
+            {
+                int index = SelectedIndex;
+                if (index >= 0 && Items[index] is ListGroupTitle)
+                {
+                    bool moveUp = index > 0 && (index < previousSelection || index == Items.Count - 1);
+                    SelectedIndex = moveUp ? index - 1 : index + 1;
+                    return;
+                }
+
+                previousSelection = index;
+                base.OnSelectedIndexChanged(e);
+            }
+
+            // Leaves headings inert and limits mouse context menus to user lists.
+            protected override void WndProc(ref Message m)
+            {
+                if (m.Msg == LeftButtonDownMessage || m.Msg == LeftButtonDoubleClickMessage ||
+                    (m.Msg == ContextMenuMessage && m.LParam != new IntPtr(-1)))
+                {
+                    int position = m.LParam.ToInt32();
+                    Point point = new Point(unchecked((short)position), unchecked((short)(position >> 16)));
+                    bool contextMenu = m.Msg == ContextMenuMessage;
+                    int row = RowAtPoint(this, contextMenu ? PointToClient(point) : point);
+                    if (row >= 0 && (contextMenu ? !(Items[row] is TodoList) : Items[row] is ListGroupTitle))
+                    {
+                        return;
+                    }
+                }
+                base.WndProc(ref m);
+            }
+        }
+
         private sealed class MetaList
         {
             internal readonly TextId Caption;
             internal readonly string IconKey;
 
+            // Stores the localized caption key and icon for a built-in task view.
             internal MetaList(TextId caption, string iconKey)
             {
                 Caption = caption;
                 IconKey = iconKey;
             }
 
+            // Returns the localized caption shown in the list selector.
             public override string ToString()
             {
                 return L10n.Get(Caption);
@@ -40,6 +98,7 @@ namespace Taskinator
             get { return listsListBox.SelectedItem as MetaList; }
         }
 
+        // Collects the tasks that belong in the requested built-in view.
         internal static IEnumerable<TodoItem> GetMetaTasks(IEnumerable<TodoList> lists, TextId view, DateTime today)
         {
             IEnumerable<TodoItem> tasks = lists.SelectMany(list => list.Items);
@@ -57,6 +116,7 @@ namespace Taskinator
             }
         }
 
+        // Filters tasks by their scheduled local date within the given range.
         private static IEnumerable<TodoItem> TasksScheduledBetween(IEnumerable<TodoItem> tasks, DateTime start, int days)
         {
             DateTime end = start.AddDays(days);
@@ -71,6 +131,7 @@ namespace Taskinator
             }).OrderBy(task => task.ReminderUtc);
         }
 
+        // Reloads the active date-based view when the local date changes.
         private void RefreshDatedMetaList()
         {
             MetaList metaList = CurrentMetaList;
@@ -94,6 +155,7 @@ namespace Taskinator
             }
         }
 
+        // Lets the user choose a regular list for a new task in a built-in view.
         private TodoList ChooseTaskDestination()
         {
             if (store.Lists.Count == 1)

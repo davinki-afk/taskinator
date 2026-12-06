@@ -12,6 +12,7 @@ namespace Taskinator
         private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
         private const string ValueName = "Taskinator";
 
+        // Adds or removes Taskinator's startup command for the current Windows user.
         internal static bool TrySetEnabled(bool enabled, out string error)
         {
             try

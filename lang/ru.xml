@@ -4,7 +4,7 @@
   <text key="Settings">Настройки</text>
   <text key="About">О программе</text>
   <text key="AboutTitle">Taskinator - список задач</text>
-  <text key="AboutCredits">Автор: DaVINCIs23; Иконки: Yusuke Kamiyamane;&#13;&#10;Логотип: Daniel Myslivets</text>
+  <text key="AboutCredits">Автор: Nordy; Иконки: Yusuke Kamiyamane;&#13;&#10;Логотип: Daniel Myslivets</text>
   <text key="Search">Поиск</text>
   <text key="Help">Помощь</text>
   <text key="HelpTopics">Справка</text>
@@ -44,7 +44,9 @@
   <text key="Cancel">Отмена</text>
   <text key="NewList">Новый список</text>
   <text key="NewTask">Новая задача</text>
-  <text key="MyLists">Мои списки</text>
+  <text key="Lists">Листы</text>
+  <text key="Overview">Обзор</text>
+  <text key="MyLists">Мои листы</text>
   <text key="MetaAllTasks">Все задачи</text>
   <text key="MetaCompletedTasks">Выполненные задачи</text>
   <text key="MetaToday">На сегодня</text>

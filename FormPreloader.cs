@@ -7,6 +7,7 @@ namespace Taskinator
     {
         private static bool preloaded;
 
+        // Warms up frequently used dialogs and the icon catalog at startup.
         public static void Preload()
         {
             if (preloaded)
@@ -26,6 +27,7 @@ namespace Taskinator
             PreloadForm(new TaskEditorForm(new TodoItem()));
         }
 
+        // Creates a form's control handles offscreen and disposes the form afterward.
         private static void PreloadForm(Form form)
         {
             using (form)

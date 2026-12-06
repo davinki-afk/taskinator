@@ -28,6 +28,7 @@ namespace Taskinator
 
         private static ThemeStyle selected = Themes[DefaultIndex];
 
+        // Creates a theme palette from its identifier and RGB color values.
         private ThemeStyle(string key, TextId name, int surface, int light, int shade, int border, int ink, int button)
         {
             Key = key;
@@ -54,27 +55,32 @@ namespace Taskinator
             get { return selected == Themes[0] || SystemInformation.HighContrast ? null : selected; }
         }
 
+        // Finds the index of a theme by its saved key.
         internal static int GetIndex(string key)
         {
             int index = Array.FindIndex(Themes, theme => theme.Key == key);
             return index < 0 ? DefaultIndex : index;
         }
 
+        // Returns the saved key for a theme index.
         internal static string GetKey(int index)
         {
             return Themes[index].Key;
         }
 
+        // Returns the localized names of the available themes.
         internal static string[] GetNames()
         {
             return Array.ConvertAll(Themes, theme => L10n.Get(theme.Name));
         }
 
+        // Selects the theme identified by the given key.
         internal static void Select(string key)
         {
             selected = Themes[GetIndex(key)];
         }
 
+        // Applies the current theme to a dialog and its controls.
         internal static void StyleDialog(Form form)
         {
             form.ShowIcon = false;
@@ -82,6 +88,7 @@ namespace Taskinator
             form.SystemColorsChanged += delegate { ApplyTo(form); };
         }
 
+        // Updates the form's appearance for the active theme.
         internal static void ApplyTo(Form form)
         {
             ThemeStyle theme = Current;
@@ -91,6 +98,7 @@ namespace Taskinator
             form.Invalidate(true);
         }
 
+        // Applies the theme's button styling throughout the control tree.
         private static void StyleButtons(Control parent, ThemeStyle theme)
         {
             foreach (Control child in parent.Controls)
@@ -113,6 +121,7 @@ namespace Taskinator
             }
         }
 
+        // Paints a gradient using the native renderer when available.
         internal static void PaintGradient(Graphics graphics, Rectangle bounds, Color start, Color end)
         {
             if (bounds.Width <= 0 || bounds.Height <= 0)
@@ -129,6 +138,7 @@ namespace Taskinator
             }
         }
 
+        // Draws the themed row selection background and border.
         internal static void PaintSelection(Graphics graphics, Rectangle bounds)
         {
             if (bounds.Width <= 0 || bounds.Height <= 0)
@@ -144,6 +154,7 @@ namespace Taskinator
             }
         }
 
+        // Draws the themed header background.
         internal static void PaintHeader(Graphics graphics, Rectangle bounds, ThemeStyle theme)
         {
             using (SolidBrush brush = new SolidBrush(theme.Surface))
@@ -153,6 +164,7 @@ namespace Taskinator
             PaintBottomBorder(graphics, bounds, theme.Border);
         }
 
+        // Paints a border along the bottom edge of the bounds.
         internal static void PaintBottomBorder(Graphics graphics, Rectangle bounds, Color border)
         {
             using (Pen pen = new Pen(border))
@@ -161,6 +173,7 @@ namespace Taskinator
             }
         }
 
+        // Draws a row focus indicator using colors appropriate to its selection.
         internal static void DrawRowFocus(DrawItemEventArgs e, bool themedSelection, Color textColor)
         {
             if (!themedSelection)
@@ -174,6 +187,7 @@ namespace Taskinator
             }
         }
 
+        // Converts a packed RGB value to a drawing color.
         private static Color FromRgb(int rgb)
         {
             return Color.FromArgb(unchecked((int)0xff000000) | rgb);
@@ -186,6 +200,7 @@ namespace Taskinator
         private readonly Control content;
         private Size borderSize;
 
+        // Wraps content in a panel that draws the themed frame.
         public ThemeFrame(Control content)
         {
             this.content = content;
@@ -196,6 +211,7 @@ namespace Taskinator
             Controls.Add(content);
         }
 
+        // Updates the wrapped content and repaints the frame after resizing.
         protected override void OnSizeChanged(EventArgs e)
         {
             Size previous = borderSize;
@@ -215,6 +231,7 @@ namespace Taskinator
             }
         }
 
+        // Paints the frame background and border.
         protected override void OnPaintBackground(PaintEventArgs e)
         {
             if (!content.Visible)
@@ -229,11 +246,13 @@ namespace Taskinator
 
     internal sealed class ThemeHeader : Panel
     {
+        // Creates a panel for drawing a themed section header.
         public ThemeHeader()
         {
             DoubleBuffered = true;
         }
 
+        // Paints the header using the active theme or the default background.
         protected override void OnPaintBackground(PaintEventArgs e)
         {
             ThemeStyle theme = ThemeStyle.Current;
@@ -253,6 +272,7 @@ namespace Taskinator
         private Bitmap gradientStrip;
         private TextureBrush gradientBrush;
 
+        // Draws the toolbar background using the active theme when applicable.
         protected override void OnRenderToolStripBackground(ToolStripRenderEventArgs e)
         {
             ThemeStyle theme = ThemeStyle.Current;
@@ -278,6 +298,7 @@ namespace Taskinator
             }
         }
 
+        // Draws the themed toolbar border.
         protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)
         {
             ThemeStyle theme = ThemeStyle.Current;
@@ -290,6 +311,7 @@ namespace Taskinator
             ThemeStyle.PaintBottomBorder(e.Graphics, e.ToolStrip.ClientRectangle, theme.Border);
         }
 
+        // Draws the background of an active toolbar button.
         protected override void OnRenderButtonBackground(ToolStripItemRenderEventArgs e)
         {
             if (ThemeStyle.Current == null)
@@ -301,6 +323,7 @@ namespace Taskinator
             PaintActiveItem(e);
         }
 
+        // Draws the background of an active toolbar drop-down button.
         protected override void OnRenderDropDownButtonBackground(ToolStripItemRenderEventArgs e)
         {
             if (ThemeStyle.Current == null)
@@ -312,6 +335,7 @@ namespace Taskinator
             PaintActiveItem(e);
         }
 
+        // Sets the toolbar arrow color for the active theme.
         protected override void OnRenderArrow(ToolStripArrowRenderEventArgs e)
         {
             ThemeStyle theme = ThemeStyle.Current;
@@ -322,6 +346,7 @@ namespace Taskinator
             base.OnRenderArrow(e);
         }
 
+        // Paints the selection background for an active toolbar item.
         private static void PaintActiveItem(ToolStripItemRenderEventArgs e)
         {
             if (e.Item.Selected || e.Item.Pressed)
@@ -330,6 +355,7 @@ namespace Taskinator
             }
         }
 
+        // Disposes the cached gradient brush and bitmap used by the toolbar renderer.
         public void Dispose()
         {
             if (gradientBrush != null)

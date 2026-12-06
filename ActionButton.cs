@@ -13,6 +13,7 @@ namespace Taskinator
 
     internal sealed class ActionButton : Button
     {
+        // Creates a compact action button with the icon for the requested glyph.
         public ActionButton(ActionGlyph glyph)
         {
             Size = new Size(32, 26);

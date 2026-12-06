@@ -18,6 +18,7 @@ namespace Taskinator
         private readonly Label status;
         private readonly Button openButton;
 
+        // Builds the search dialog and connects its filters to the result list.
         internal TaskSearchForm(TodoStore store)
         {
             this.store = store;
@@ -128,6 +129,7 @@ namespace Taskinator
 
         internal TaskListBox.SearchResult SelectedResult { get; private set; }
 
+        // Accepts the selected result so the caller can open its task or subtask.
         private void OpenResult(object sender, EventArgs e)
         {
             TaskListBox.SearchResult result = results.SelectedItem as TaskListBox.SearchResult;
@@ -140,6 +142,7 @@ namespace Taskinator
             DialogResult = DialogResult.OK;
         }
 
+        // Adds a date picker whose availability follows the filter checkbox.
         private DateTimePicker AddDatePicker(FlowLayoutPanel panel, CheckBox checkBox)
         {
             checkBox.Anchor = AnchorStyles.Left;
@@ -162,6 +165,7 @@ namespace Taskinator
             return picker;
         }
 
+        // Rebuilds the results from the current text, date, and other search filters.
         private void UpdateResults(object sender, EventArgs e)
         {
             DateTime? from = fromCheckBox.Checked ? fromPicker.Value.Date : (DateTime?)null;
@@ -243,6 +247,7 @@ namespace Taskinator
             }
         }
 
+        // Checks whether the query occurs in the title or description.
         private static bool MatchesText(string title, string description, string query)
         {
             return TaskListBox.FindSearchText(title, query) >= 0 ||

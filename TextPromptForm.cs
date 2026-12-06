@@ -11,16 +11,19 @@ namespace Taskinator
         private readonly PictureBox iconPictureBox;
         private string iconKey;
 
+        // Creates a prompt for editing a list name and icon.
         public TextPromptForm(string title, string label, string initialValue, string initialIconKey)
             : this(title, label, initialValue, initialIconKey, null)
         {
         }
 
+        // Creates a prompt for editing a subtask's title and description.
         internal TextPromptForm(string title, TodoSubtask subtask)
             : this(title, L10n.Get(TextId.SubtaskTitle), subtask.Title, null, subtask.Description ?? String.Empty)
         {
         }
 
+        // Builds the prompt with the fields required for the selected editing mode.
         private TextPromptForm(string title, string label, string initialValue, string initialIconKey,
             string initialDescription)
         {
@@ -125,6 +128,7 @@ namespace Taskinator
             get { return String.IsNullOrWhiteSpace(descriptionTextBox.Text) ? null : descriptionTextBox.Text; }
         }
 
+        // Focuses and selects the main text field when the prompt opens.
         protected override void OnShown(EventArgs e)
         {
             base.OnShown(e);
@@ -132,6 +136,7 @@ namespace Taskinator
             valueTextBox.SelectAll();
         }
 
+        // Accepts the entered values when the required text is present.
         private void OkButton_Click(object sender, EventArgs e)
         {
             if (Value.Length == 0)
@@ -141,6 +146,7 @@ namespace Taskinator
             }
         }
 
+        // Opens the icon picker and applies the confirmed choice.
         private void SelectIconButton_Click(object sender, EventArgs e)
         {
             using (IconPickerForm dialog = new IconPickerForm(iconKey))
@@ -153,6 +159,7 @@ namespace Taskinator
             }
         }
 
+        // Shows the current icon in the prompt's preview button.
         private void UpdateIconPreview()
         {
             iconPictureBox.Image = ListIconCatalog.GetImage(iconKey);

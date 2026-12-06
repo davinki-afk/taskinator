@@ -69,6 +69,8 @@ namespace Taskinator
         Cancel,
         NewList,
         NewTask,
+        Lists,
+        Overview,
         MyLists,
         MetaAllTasks,
         MetaCompletedTasks,
@@ -209,27 +211,32 @@ namespace Taskinator
             get { return Catalogs[languageIndex].Culture ?? Russian.Culture ?? English.Culture ?? CultureInfo.InvariantCulture; }
         }
 
+        // Finds the index for a language code, defaulting to the first catalog.
         internal static int GetLanguageIndex(string code)
         {
             return Math.Max(0, Array.IndexOf(LanguageCodes, code));
         }
 
+        // Chooses a supported language from the current UI culture, with English as the fallback.
         internal static string DetectLanguage()
         {
             string code = Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName;
             return Array.IndexOf(LanguageCodes, code) >= 0 ? code : "en";
         }
 
+        // Returns the language code at the specified index.
         internal static string GetLanguageCode(int index)
         {
             return LanguageCodes[index];
         }
 
+        // Selects the catalog used by subsequent text lookups.
         internal static void SetLanguage(string code)
         {
             languageIndex = GetLanguageIndex(code);
         }
 
+        // Looks up a localized string with Russian and English fallbacks.
         internal static string Get(TextId key)
         {
             string text;
@@ -243,6 +250,7 @@ namespace Taskinator
             return key.ToString();
         }
 
+        // Formats a localized string using the active culture.
         internal static string Format(TextId key, params object[] values)
         {
             string text = Get(key);
@@ -257,6 +265,7 @@ namespace Taskinator
             }
         }
 
+        // Loads the language name, culture, and strings from its XML catalog.
         private static Catalog LoadCatalog(string code)
         {
             string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "lang", code + ".xml");
@@ -322,6 +331,7 @@ namespace Taskinator
             internal readonly CultureInfo Culture;
             internal readonly Dictionary<TextId, string> Texts = new Dictionary<TextId, string>();
 
+            // Creates a catalog with a display name and culture.
             internal Catalog(string name, CultureInfo culture)
             {
                 Name = name;

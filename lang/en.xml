@@ -4,7 +4,7 @@
   <text key="Settings">Settings</text>
   <text key="About">About</text>
   <text key="AboutTitle">Taskinator - To-Do List</text>
-  <text key="AboutCredits">Author: DaVINCIs23; Icons: Yusuke Kamiyamane;&#13;&#10;Logo: Daniel Myslivets</text>
+  <text key="AboutCredits">Author: Nordy; Icons: Yusuke Kamiyamane;&#13;&#10;Logo: Daniel Myslivets</text>
   <text key="Search">Search</text>
   <text key="Help">Help</text>
   <text key="HelpTopics">Help Topics</text>
@@ -44,6 +44,8 @@
   <text key="Cancel">Cancel</text>
   <text key="NewList">New list</text>
   <text key="NewTask">New task</text>
+  <text key="Lists">Lists</text>
+  <text key="Overview">Overview</text>
   <text key="MyLists">My lists</text>
   <text key="MetaAllTasks">All tasks</text>
   <text key="MetaCompletedTasks">Completed tasks</text>

@@ -8,6 +8,7 @@ namespace Taskinator
     public class IconPickerForm : Form
     {
         private readonly IconGridControl iconsPanel;
+        // Builds the icon picker and selects the current icon.
         public IconPickerForm(string selectedKey)
         {
             ThemeStyle.StyleDialog(this);
@@ -62,11 +63,13 @@ namespace Taskinator
             }
         }
 
+        // Accepts the icon chosen by double-clicking the grid.
         private void IconGrid_DoubleClick(object sender, EventArgs e)
         {
             DialogResult = DialogResult.OK;
         }
 
+        // Confirms the grid selection and closes the picker.
         private void OkButton_Click(object sender, EventArgs e)
         {
             if (String.IsNullOrEmpty(iconsPanel.SelectedKey))
@@ -84,6 +87,7 @@ namespace Taskinator
             private readonly IList<ListIconOption> options;
             private string selectedKey;
 
+            // Initializes the scrollable grid with the available icons.
             public IconGridControl(IList<ListIconOption> options)
             {
                 this.options = options;
@@ -115,6 +119,7 @@ namespace Taskinator
                 }
             }
 
+            // Recalculates the grid's scrollable area after a resize.
             protected override void OnResize(EventArgs e)
             {
                 base.OnResize(e);
@@ -122,6 +127,7 @@ namespace Taskinator
                 Invalidate();
             }
 
+            // Renders the visible icon cells and highlights the selected icon.
             protected override void OnPaint(PaintEventArgs e)
             {
                 base.OnPaint(e);
@@ -153,6 +159,7 @@ namespace Taskinator
                 }
             }
 
+            // Selects the icon under the mouse pointer.
             protected override void OnMouseDown(MouseEventArgs e)
             {
                 base.OnMouseDown(e);
@@ -165,6 +172,7 @@ namespace Taskinator
                 }
             }
 
+            // Forwards the grid double-click to listeners.
             protected override void OnDoubleClick(EventArgs e)
             {
                 base.OnDoubleClick(e);
@@ -174,12 +182,14 @@ namespace Taskinator
                 }
             }
 
+            // Calculates how many icon cells fit across the client area.
             private int GetColumnCount()
             {
                 int availableWidth = ClientSize.Width - PaddingSize * 2;
                 return Math.Max(1, (availableWidth + Gap) / (TileSize + Gap));
             }
 
+            // Finds the icon cell at a client point, accounting for scrolling.
             private int GetIndexAt(Point point)
             {
                 Point contentPoint = new Point(
@@ -205,6 +215,7 @@ namespace Taskinator
                 return index < options.Count ? index : -1;
             }
 
+            // Checks whether the grid contains an icon with the given key.
             private bool ContainsKey(string key)
             {
                 foreach (ListIconOption option in options)
@@ -217,6 +228,7 @@ namespace Taskinator
                 return false;
             }
 
+            // Updates the scrollable extent to accommodate all icon rows.
             private void UpdateScrollSize()
             {
                 int columns = GetColumnCount();
