@@ -64,13 +64,26 @@ namespace Taskinator
 
         internal sealed class CompletedTasksHeader
         {
-            public string Title { get; private set; }
+            private readonly List<TodoItem> completedTasks;
+            private readonly bool separateSubtasks;
+
+            public string Title
+            {
+                get
+                {
+                    int completedSubtasks = completedTasks.Sum(task => task.Subtasks.Count(subtask => subtask.IsComplete));
+                    string count = TodoList.FormatCount(completedTasks.Count, completedSubtasks, separateSubtasks);
+                    return L10n.Format(TextId.CompletedTasks, count);
+                }
+            }
+
             internal bool Expanded { get; private set; }
 
-            // Stores the completed-task count and section expansion state.
-            internal CompletedTasksHeader(int count, bool expanded)
+            // Keeps the section's tasks so the header reflects subtask changes when redrawn.
+            internal CompletedTasksHeader(List<TodoItem> completedTasks, bool separateSubtasks, bool expanded)
             {
-                Title = L10n.Format(TextId.CompletedTasks, count);
+                this.completedTasks = completedTasks;
+                this.separateSubtasks = separateSubtasks;
                 Expanded = expanded;
             }
         }

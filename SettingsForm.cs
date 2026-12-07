@@ -11,6 +11,7 @@ namespace Taskinator
         private readonly ComboBox languageComboBox;
         private readonly ComboBox themeComboBox;
         private readonly ComboBox taskCountComboBox;
+        private readonly ComboBox taskCountFormatComboBox;
         private readonly ComboBox soundFolderComboBox;
         private readonly CheckBox muteNonReminderSoundsCheckBox;
         private readonly CheckBox startupCheckBox;
@@ -167,6 +168,25 @@ namespace Taskinator
             taskCountComboBox.SelectedIndex = store.CountOnlyIncompleteTasks ? 1 : 0;
             themePanel.Controls.Add(taskCountLabel);
             themePanel.Controls.Add(taskCountComboBox);
+
+            Label taskCountFormatLabel = new Label
+            {
+                Text = L10n.Get(TextId.TaskCountFormat),
+                Location = new Point(0, 115),
+                AutoSize = true
+            };
+            taskCountFormatComboBox = new ComboBox
+            {
+                AccessibleName = taskCountFormatLabel.Text,
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                Location = new Point(0, 135),
+                Width = 260
+            };
+            taskCountFormatComboBox.Items.Add(L10n.Get(TextId.TaskCountCombined));
+            taskCountFormatComboBox.Items.Add(L10n.Get(TextId.TaskCountSeparate));
+            taskCountFormatComboBox.SelectedIndex = store.ShowSeparateSubtaskCount ? 1 : 0;
+            themePanel.Controls.Add(taskCountFormatLabel);
+            themePanel.Controls.Add(taskCountFormatComboBox);
             Controls.Add(themePanel);
 
             Panel tagsPanel = new Panel { Location = languagePanel.Location, Size = languagePanel.Size };
@@ -289,6 +309,7 @@ namespace Taskinator
                 Language = L10n.GetLanguageCode(languageComboBox.SelectedIndex),
                 Theme = ThemeStyle.GetKey(themeComboBox.SelectedIndex),
                 CountOnlyIncompleteTasks = taskCountComboBox.SelectedIndex == 1,
+                ShowSeparateSubtaskCount = taskCountFormatComboBox.SelectedIndex == 1,
                 StartWithWindows = startupCheckBox.Checked,
                 ShowWindowOnStartup = showWindowOnStartupCheckBox.Checked,
                 SoundFolder = (string)soundFolderComboBox.SelectedItem,

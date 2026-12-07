@@ -719,7 +719,7 @@ namespace Taskinator
                 if (hasCompletedTasks)
                 {
                     bool expanded = expandedCompletedLists.Contains(list.Id);
-                    tasksListBox.Items.Add(new TaskListBox.CompletedTasksHeader(completed.Count, expanded));
+                    tasksListBox.Items.Add(new TaskListBox.CompletedTasksHeader(completed, store.ShowSeparateSubtaskCount, expanded));
                     if (expanded)
                     {
                         foreach (TodoItem item in completed)
@@ -864,13 +864,12 @@ namespace Taskinator
             }
 
             int nameRight = e.Bounds.Right - 4;
-            int taskCount = list == null ? 0
-                : store.CountOnlyIncompleteTasks ? list.Items.Count(item => !item.IsComplete) : list.Items.Count;
-            if (taskCount > 0)
+            string count = list == null ? String.Empty
+                : list.GetCountText(store.CountOnlyIncompleteTasks, store.ShowSeparateSubtaskCount);
+            if (count.Length > 0)
             {
                 Color countColor = SystemInformation.HighContrast || (selected && !themedSelection)
                     ? textColor : Color.FromArgb(96, 96, 96);
-                string count = taskCount.ToString();
                 int countWidth = TextRenderer.MeasureText(e.Graphics, count, e.Font, e.Bounds.Size, textFlags).Width;
                 Rectangle countBounds = new Rectangle(nameRight - countWidth, e.Bounds.Top, countWidth, e.Bounds.Height);
                 TextRenderer.DrawText(e.Graphics, count, e.Font, countBounds, countColor, textFlags | TextFormatFlags.Right);
@@ -1432,7 +1431,7 @@ namespace Taskinator
             }
         }
 
-        // Updates a subtask's completion state and refreshes its row after saving.
+        // Updates a subtask's completion state and refreshes the task rows and list count.
         private void SetSubtaskComplete(TaskListBox.SubtaskRow child, bool complete)
         {
             bool previous = child.Subtask.IsComplete;
@@ -1445,6 +1444,7 @@ namespace Taskinator
             if (TrySaveData(store, delegate { child.Subtask.IsComplete = previous; }))
             {
                 tasksListBox.Invalidate();
+                listsListBox.Invalidate();
                 if (complete && !store.MuteNonReminderSounds)
                 {
                     SoundPacks.Play(store.SoundFolder, SoundPacks.TaskCompleteFile);

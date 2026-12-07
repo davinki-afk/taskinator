@@ -36,6 +36,9 @@
   <text key="TaskCount">Тапсырмалар саны</text>
   <text key="CountAllTasks">Барлық тапсырмалар</text>
   <text key="CountIncompleteTasks">Тек аяқталмаған тапсырмалар</text>
+  <text key="TaskCountFormat">Санау пішімі</text>
+  <text key="TaskCountCombined">Бірге (тапсырмалар + ішкі тапсырмалар)</text>
+  <text key="TaskCountSeparate">Бөлек (тапсырмалар/ішкі тапсырмалар)</text>
   <text key="ThemeSystem">Жүйелік</text>
   <text key="ThemeOfficeBlue">Office 2003 — көк</text>
   <text key="ThemeOfficeSilver">Office 2003 — күміс түсті</text>

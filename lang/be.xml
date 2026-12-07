@@ -36,6 +36,9 @@
   <text key="TaskCount">Лічыльнік задач</text>
   <text key="CountAllTasks">Усе задачы</text>
   <text key="CountIncompleteTasks">Толькі незавершаныя</text>
+  <text key="TaskCountFormat">Фармат лічыльніка</text>
+  <text key="TaskCountCombined">Разам (задачы + падзадачы)</text>
+  <text key="TaskCountSeparate">Асобна (задачы/падзадачы)</text>
   <text key="ThemeSystem">Сістэмная</text>
   <text key="ThemeOfficeBlue">Office 2003 — блакітная</text>
   <text key="ThemeOfficeSilver">Office 2003 — серабрыстая</text>

@@ -31,6 +31,8 @@ namespace Taskinator
         public string Theme { get; set; }
         [DefaultValue(true)]
         public bool CountOnlyIncompleteTasks { get; set; }
+        [DefaultValue(false)]
+        public bool ShowSeparateSubtaskCount { get; set; }
         [DefaultValue(true)]
         public bool StartWithWindows { get; set; }
         [DefaultValue(true)]
@@ -146,6 +148,26 @@ namespace Taskinator
         public string Name { get; set; }
         public string IconKey { get; set; }
         public List<TodoItem> Items { get; set; }
+
+        // Returns the sidebar count, using each task's and subtask's own completion state.
+        internal string GetCountText(bool onlyIncomplete, bool separateSubtasks)
+        {
+            int tasks = onlyIncomplete ? Items.Count(task => !task.IsComplete) : Items.Count;
+            int subtasks = Items.Sum(task => onlyIncomplete
+                ? task.Subtasks.Count(subtask => !subtask.IsComplete) : task.Subtasks.Count);
+            return FormatCount(tasks, subtasks, separateSubtasks);
+        }
+
+        // Formats the counts for a list or its completed section.
+        internal static string FormatCount(int tasks, int subtasks, bool separateSubtasks)
+        {
+            int total = tasks + subtasks;
+            if (total == 0)
+            {
+                return String.Empty;
+            }
+            return separateSubtasks ? String.Format("{0}/{1}", tasks, subtasks) : total.ToString();
+        }
 
         // Returns the list name for display.
         public override string ToString()
