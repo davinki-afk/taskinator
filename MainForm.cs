@@ -864,11 +864,12 @@ namespace Taskinator
             }
 
             int nameRight = e.Bounds.Right - 4;
-            if (list != null && list.Items.Count > 0)
+            int taskCount = list == null ? 0
+                : store.CountOnlyIncompleteTasks ? list.Items.Count(item => !item.IsComplete) : list.Items.Count;
+            if (taskCount > 0)
             {
                 Color countColor = SystemInformation.HighContrast || (selected && !themedSelection)
                     ? textColor : Color.FromArgb(96, 96, 96);
-                int taskCount = store.CountOnlyIncompleteTasks ? list.Items.Count(item => !item.IsComplete) : list.Items.Count;
                 string count = taskCount.ToString();
                 int countWidth = TextRenderer.MeasureText(e.Graphics, count, e.Font, e.Bounds.Size, textFlags).Width;
                 Rectangle countBounds = new Rectangle(nameRight - countWidth, e.Bounds.Top, countWidth, e.Bounds.Height);
