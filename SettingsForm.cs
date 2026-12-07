@@ -271,10 +271,10 @@ namespace Taskinator
             };
             sections.SelectedIndex = 0;
 
-            Button okButton = new Button { Text = L10n.Get(TextId.OK), Location = new Point(307, 305), Size = new Size(78, 25) };
+            Button okButton = new ThemeButton { Text = L10n.Get(TextId.OK), Location = new Point(307, 305), Size = new Size(78, 25) };
             okButton.DialogResult = DialogResult.OK;
             Controls.Add(okButton);
-            Button cancelButton = new Button { Text = L10n.Get(TextId.Cancel), Location = new Point(390, 305), Size = new Size(78, 25) };
+            Button cancelButton = new ThemeButton { Text = L10n.Get(TextId.Cancel), Location = new Point(390, 305), Size = new Size(78, 25) };
             cancelButton.DialogResult = DialogResult.Cancel;
             Controls.Add(cancelButton);
             AcceptButton = okButton;
@@ -471,7 +471,7 @@ namespace Taskinator
         // Creates a settings button and wires its click action.
         private static Button CreateButton(string text, Point location, int width, EventHandler click)
         {
-            Button button = new Button { Text = text, Location = location, Size = new Size(width, 25) };
+            Button button = new ThemeButton { Text = text, Location = location, Size = new Size(width, 25) };
             button.Click += click;
             return button;
         }

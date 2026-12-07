@@ -20,7 +20,7 @@ Closing the window keeps Taskinator running in the notification area. Double-cli
 
 ## Settings and data
 
-- **Interface.** Taskinator supports Russian, English, Ukrainian, Belarusian, and Kazakh. You can choose the system theme or one of three Office 2003-style color schemes. In Settings, you can also change keyboard shortcuts and choose whether the list counter includes all tasks or only incomplete tasks.
+- **Interface.** Taskinator supports Russian, English, Ukrainian, Belarusian, and Kazakh. You can choose the system theme or one of three Office 2003-style color schemes. In the Office themes, dialog buttons and list and task action buttons use vertical gradients, with yellow-orange highlights for hover, press, and selection. Disabled buttons use muted colors. The top toolbar uses its own theme renderer. In Settings, you can also change keyboard shortcuts and choose whether the list counter includes all tasks or only incomplete tasks.
 - **Sounds.** Under **Settings → Sounds**, you can select or import a folder containing WAV files. `taskcomplete.wav` plays when you complete a task, `reminder.wav` plays for an early reminder, and `alarm.wav` plays at the scheduled time. If a file is missing or cannot be played, Taskinator uses the corresponding sound from `sounds/default`. You can turn off the task completion sound separately.
 - **Storage.** Taskinator automatically saves tasks and settings to `%APPDATA%\Taskinator\lists.xml`. Copy this file to back up your tasks and settings.
 - **Import and export.** Under **Settings → Import and export**, you can export lists, tasks, subtasks, and tags in Taskinator's XML or CSV format. Importing adds records with new IDs and keeps the existing records. Click **OK** to apply the import.
@@ -37,6 +37,8 @@ Closing the window keeps Taskinator running in the notification area. Double-cli
 | Microsoft HTML Help Workshop and Inno Setup | Compile the CHM help files and package the installer, respectively. |
 
 The main application uses standard .NET Framework assemblies and builds without NuGet packages.
+
+Office dialog and action buttons cache their backgrounds by state for the current theme and button size. For disabled buttons, the cache also includes the dimmed icon. Text, enabled icons, and keyboard focus cues are drawn on each repaint.
 
 ## Icon and logo credits
 

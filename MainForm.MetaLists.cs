@@ -185,12 +185,12 @@ namespace Taskinator
                 };
                 lists.Items.AddRange(store.Lists.ToArray());
                 lists.SelectedIndex = 0;
-                Button ok = new Button
+                Button ok = new ThemeButton
                 {
                     Text = L10n.Get(TextId.OK), DialogResult = DialogResult.OK,
                     Bounds = new Rectangle(149, 63, 76, 25)
                 };
-                Button cancel = new Button
+                Button cancel = new ThemeButton
                 {
                     Text = L10n.Get(TextId.Cancel), DialogResult = DialogResult.Cancel,
                     Bounds = new Rectangle(232, 63, 76, 25)

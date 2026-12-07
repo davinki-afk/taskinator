@@ -68,6 +68,7 @@
     <Compile Include="TaskReminderEditor.cs" />
     <Compile Include="TaskSearchForm.cs" />
     <Compile Include="TextPromptForm.cs" />
+    <Compile Include="ThemeButton.cs" />
     <Compile Include="ThemeStyle.cs" />
     <Compile Include="TodoCsv.cs" />
     <Compile Include="Win32xxTheme.cs" />

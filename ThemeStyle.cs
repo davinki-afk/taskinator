@@ -14,6 +14,8 @@ namespace Taskinator
 
         internal static readonly Color Selection = Color.FromArgb(255, 224, 157);
         internal static readonly Color SelectionBorder = Color.FromArgb(178, 121, 42);
+        internal static readonly Font OfficeButtonFont = new Font("Tahoma", 8F);
+        private static readonly Color ActiveButtonBorder = Color.FromArgb(23, 28, 121);
 
         private static readonly ThemeStyle[] Themes =
         {
@@ -39,6 +41,9 @@ namespace Taskinator
             Border = FromRgb(border);
             Ink = FromRgb(ink);
             ButtonFace = FromRgb(button);
+            DisabledButtonInk = Blend(Ink, Surface, 0.6F);
+            disabledButtonBorder = Blend(Border, Surface, 0.4F);
+            disabledButtonFace = Blend(Surface, Border, 0.10F);
         }
 
         private readonly string Key;
@@ -48,7 +53,10 @@ namespace Taskinator
         internal readonly Color Shade;
         internal readonly Color Border;
         internal readonly Color Ink;
+        internal readonly Color DisabledButtonInk;
         private readonly Color ButtonFace;
+        private readonly Color disabledButtonBorder;
+        private readonly Color disabledButtonFace;
 
         internal static ThemeStyle Current
         {
@@ -88,35 +96,67 @@ namespace Taskinator
             form.SystemColorsChanged += delegate { ApplyTo(form); };
         }
 
-        // Updates the form's appearance for the active theme.
+        // Applies the form colors and repaints child controls for the active theme.
         internal static void ApplyTo(Form form)
         {
             ThemeStyle theme = Current;
             form.BackColor = theme == null ? SystemColors.Control : theme.Surface;
             form.ForeColor = theme == null ? SystemColors.ControlText : theme.Ink;
-            StyleButtons(form, theme);
             form.Invalidate(true);
         }
 
-        // Applies the theme's button styling throughout the control tree.
-        private static void StyleButtons(Control parent, ThemeStyle theme)
+        // Draws the vertical gradient, one-pixel border and highlight for the given Office button state.
+        internal void PaintButton(Graphics graphics, Rectangle bounds, ThemeButtonState state)
         {
-            foreach (Control child in parent.Controls)
+            Color start = Light;
+            Color end = Shade;
+            Color border = Border;
+            switch (state)
             {
-                Button button = child as Button;
-                if (button != null)
-                {
-                    button.BackColor = theme == null ? Color.Empty : theme.ButtonFace;
-                    button.UseVisualStyleBackColor = theme == null;
-                    button.FlatStyle = theme == null ? FlatStyle.Standard : FlatStyle.Flat;
-                    button.FlatAppearance.BorderColor = theme == null ? Color.Empty : theme.Border;
-                    button.FlatAppearance.MouseOverBackColor = theme == null ? Color.Empty : Selection;
-                    button.FlatAppearance.MouseDownBackColor = theme == null ? Color.Empty : Color.FromArgb(247, 196, 110);
-                }
+                case ThemeButtonState.Disabled:
+                    start = Surface;
+                    end = disabledButtonFace;
+                    border = disabledButtonBorder;
+                    break;
+                case ThemeButtonState.Pressed:
+                    start = FromRgb(0xF9A64E);
+                    end = FromRgb(0xFFD897);
+                    border = ActiveButtonBorder;
+                    break;
+                case ThemeButtonState.Hovered:
+                    start = FromRgb(0xFFF6C5);
+                    end = FromRgb(0xFFCE76);
+                    border = ActiveButtonBorder;
+                    break;
+                case ThemeButtonState.Selected:
+                    start = FromRgb(0xFFDBA2);
+                    end = FromRgb(0xFFB968);
+                    border = ActiveButtonBorder;
+                    break;
+            }
 
-                if (child.HasChildren)
+            using (LinearGradientBrush brush = new LinearGradientBrush(bounds, start, end, LinearGradientMode.Vertical))
+            using (Pen outline = new Pen(border))
+            {
+                if (state == ThemeButtonState.Normal)
                 {
-                    StyleButtons(child, theme);
+                    // The two nearby stops produce the gloss transition around the middle.
+                    brush.InterpolationColors = new ColorBlend
+                    {
+                        Colors = new[] { start, ButtonFace, Blend(ButtonFace, end, 0.55F), end },
+                        Positions = new[] { 0F, 0.48F, 0.52F, 1F }
+                    };
+                }
+                graphics.FillRectangle(brush, bounds);
+                graphics.DrawRectangle(outline, bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1);
+            }
+
+            if (state != ThemeButtonState.Disabled && bounds.Width > 3 && bounds.Height > 3)
+            {
+                using (Pen highlight = new Pen(Blend(start, Color.White, 0.65F)))
+                {
+                    graphics.DrawLine(highlight, bounds.Left + 1, bounds.Top + 1, bounds.Right - 2, bounds.Top + 1);
+                    graphics.DrawLine(highlight, bounds.Left + 1, bounds.Top + 1, bounds.Left + 1, bounds.Bottom - 2);
                 }
             }
         }
@@ -191,6 +231,15 @@ namespace Taskinator
         private static Color FromRgb(int rgb)
         {
             return Color.FromArgb(unchecked((int)0xff000000) | rgb);
+        }
+
+        // Interpolates the RGB channels from start (0) to end (1).
+        private static Color Blend(Color start, Color end, float amount)
+        {
+            return Color.FromArgb(
+                start.R + (int)((end.R - start.R) * amount),
+                start.G + (int)((end.G - start.G) * amount),
+                start.B + (int)((end.B - start.B) * amount));
         }
     }
 

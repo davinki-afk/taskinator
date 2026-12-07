@@ -64,7 +64,7 @@ namespace Taskinator
                 iconPictureBox.SizeMode = PictureBoxSizeMode.CenterImage;
                 Controls.Add(iconPictureBox);
 
-                Button selectIconButton = new Button();
+                Button selectIconButton = new ThemeButton();
                 selectIconButton.Location = new Point(iconPictureBox.Right + 7, 65);
                 selectIconButton.Size = new Size(126, 25);
                 selectIconButton.Text = L10n.Get(TextId.ChooseIcon);
@@ -94,7 +94,7 @@ namespace Taskinator
                 Controls.Add(descriptionTextBox);
             }
 
-            Button okButton = new Button();
+            Button okButton = new ThemeButton();
             okButton.DialogResult = DialogResult.OK;
             okButton.Location = new Point(219, buttonsTop);
             okButton.Size = new Size(75, 25);
@@ -102,7 +102,7 @@ namespace Taskinator
             okButton.Click += OkButton_Click;
             Controls.Add(okButton);
 
-            Button cancelButton = new Button();
+            Button cancelButton = new ThemeButton();
             cancelButton.DialogResult = DialogResult.Cancel;
             cancelButton.Location = new Point(300, buttonsTop);
             cancelButton.Size = new Size(75, 25);

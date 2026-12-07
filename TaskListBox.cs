@@ -21,6 +21,7 @@ namespace Taskinator
         private const int AlternateRowBrightness = 95;
         private const TextFormatFlags RowTextFlags = TextFormatFlags.SingleLine |
             TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding;
+        private readonly Dictionary<TodoItem, TodoList> taskSources = new Dictionary<TodoItem, TodoList>();
         private readonly Dictionary<string, TodoTag> tagsById = new Dictionary<string, TodoTag>();
         private readonly Dictionary<TodoTag, int> tagWidths = new Dictionary<TodoTag, int>();
         private TodoItem pendingClick;
@@ -187,6 +188,18 @@ namespace Taskinator
             }
         }
 
+        internal void SetTaskSources(IEnumerable<TodoList> lists)
+        {
+            taskSources.Clear();
+            foreach (TodoList list in lists)
+            {
+                foreach (TodoItem task in list.Items)
+                {
+                    taskSources[task] = list;
+                }
+            }
+        }
+
         // Calculates row height for headers, tasks, subtasks, and search results.
         protected override void OnMeasureItem(MeasureItemEventArgs e)
         {
@@ -210,7 +223,7 @@ namespace Taskinator
                 lines += task.Subtasks.Count > 0 ? 1 : 0;
                 lines += GetTags(task).Any() ? 1 : 0;
                 lines += task.ReminderUtc.HasValue ? 1 : 0;
-                lines += result != null ? 1 : 0;
+                lines += result != null || taskSources.ContainsKey(task) ? 1 : 0;
             }
             e.ItemHeight = Font.Height * lines + VerticalPadding * 2;
         }
@@ -260,7 +273,9 @@ namespace Taskinator
             }
             else
             {
-                DrawTask(e, task, result == null ? null : result.List, titleColor, rowBackground, selected || highContrast);
+                TodoList source;
+                taskSources.TryGetValue(task, out source);
+                DrawTask(e, task, result == null ? source : result.List, titleColor, rowBackground, selected || highContrast);
             }
             ThemeStyle.DrawRowFocus(e, themedSelection, titleColor);
             base.PaintRow(e);
@@ -372,7 +387,7 @@ namespace Taskinator
                 string progress = L10n.Format(TextId.SubtaskProgress,
                     task.Subtasks.Count(subtask => subtask.IsComplete), task.Subtasks.Count);
                 Rectangle progressBounds = textBounds;
-                if (list == null)
+                if (Items[e.Index] is TodoItem)
                 {
                     DrawDisclosureArrow(e.Graphics, progressBounds.Left + 4, progressBounds.Top + lineHeight / 2,
                         HasExpandedSubtasks(e.Index), titleColor);
@@ -409,7 +424,7 @@ namespace Taskinator
             DrawTaskLine(graphics, reminder, HighlightReminder ? time : null, font, bounds, color, background);
         }
 
-        // Draws the source list icon and name beside a search result.
+        // Draws the source list icon and name.
         private static void DrawListContext(DrawItemEventArgs e, TodoList list, string text, Rectangle bounds, Color color)
         {
             if (bounds.Width > 20)

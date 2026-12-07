@@ -36,7 +36,7 @@ namespace Taskinator
                 Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right
             });
 
-            Button okButton = new Button();
+            Button okButton = new ThemeButton();
             okButton.DialogResult = DialogResult.OK;
             okButton.Location = new Point(252, 320);
             okButton.Size = new Size(75, 25);
@@ -44,7 +44,7 @@ namespace Taskinator
             okButton.Click += OkButton_Click;
             Controls.Add(okButton);
 
-            Button cancelButton = new Button();
+            Button cancelButton = new ThemeButton();
             cancelButton.DialogResult = DialogResult.Cancel;
             cancelButton.Location = new Point(333, 320);
             cancelButton.Size = new Size(75, 25);

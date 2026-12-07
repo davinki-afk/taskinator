@@ -93,7 +93,7 @@ namespace Taskinator
                 Size = new Size(300, 24),
                 TextAlign = ContentAlignment.MiddleLeft
             };
-            openButton = new Button
+            openButton = new ThemeButton
             {
                 Anchor = AnchorStyles.Bottom | AnchorStyles.Right,
                 Enabled = false,
@@ -101,7 +101,7 @@ namespace Taskinator
                 Size = new Size(126, 24),
                 Text = L10n.Get(TextId.OpenTask)
             };
-            Button closeButton = new Button
+            Button closeButton = new ThemeButton
             {
                 Anchor = AnchorStyles.Bottom | AnchorStyles.Right,
                 Location = new Point(452, 326),

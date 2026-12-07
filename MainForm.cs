@@ -687,6 +687,7 @@ namespace Taskinator
             tasksListBox.SetTags(store.Tags);
             TodoList list = CurrentList;
             MetaList metaList = CurrentMetaList;
+            tasksListBox.SetTaskSources(metaList == null ? Enumerable.Empty<TodoList>() : store.Lists);
             taskViewDate = DateTime.Today;
 
             bool hasCompletedTasks = false;

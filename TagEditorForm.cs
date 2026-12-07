@@ -58,11 +58,11 @@ namespace Taskinator
             }
             Controls.Add(colorsPanel);
 
-            Button okButton = new Button { Text = L10n.Get(TextId.OK), Location = new Point(137, 150), Size = new Size(78, 25) };
+            Button okButton = new ThemeButton { Text = L10n.Get(TextId.OK), Location = new Point(137, 150), Size = new Size(78, 25) };
             okButton.DialogResult = DialogResult.OK;
             okButton.Click += OkButton_Click;
             Controls.Add(okButton);
-            Button cancelButton = new Button { Text = L10n.Get(TextId.Cancel), Location = new Point(220, 150), Size = new Size(78, 25) };
+            Button cancelButton = new ThemeButton { Text = L10n.Get(TextId.Cancel), Location = new Point(220, 150), Size = new Size(78, 25) };
             cancelButton.DialogResult = DialogResult.Cancel;
             Controls.Add(cancelButton);
             AcceptButton = okButton;

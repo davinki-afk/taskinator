@@ -11,7 +11,8 @@ namespace Taskinator
         Eraser
     }
 
-    internal sealed class ActionButton : Button
+    // Pairs a task or list action icon with the shared Office button renderer.
+    internal sealed class ActionButton : ThemeButton
     {
         // Creates a compact action button with the icon for the requested glyph.
         public ActionButton(ActionGlyph glyph)

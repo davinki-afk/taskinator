@@ -194,7 +194,7 @@ namespace Taskinator
             completedCheckBox.Checked = item != null && item.IsComplete;
             Controls.Add(completedCheckBox);
 
-            Button okButton = new Button();
+            Button okButton = new ThemeButton();
             okButton.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
             okButton.DialogResult = DialogResult.OK;
             okButton.Location = new Point(clientWidth - margin - 156, footerTop);
@@ -203,7 +203,7 @@ namespace Taskinator
             okButton.Click += OkButton_Click;
             Controls.Add(okButton);
 
-            Button cancelButton = new Button();
+            Button cancelButton = new ThemeButton();
             cancelButton.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
             cancelButton.DialogResult = DialogResult.Cancel;
             cancelButton.Location = new Point(clientWidth - margin - 75, footerTop);
@@ -298,9 +298,9 @@ namespace Taskinator
                 Bounds = new Rectangle(0, SubtaskListTop, buttonLeft - 6, bounds.Height - SubtaskListTop)
             });
 
-            Button addButton = new Button { Text = L10n.Get(TextId.Add) };
-            Button editButton = new Button { Text = L10n.Get(TextId.Edit), Enabled = false };
-            Button deleteButton = new Button { Text = L10n.Get(TextId.Delete), Enabled = false };
+            Button addButton = new ThemeButton { Text = L10n.Get(TextId.Add) };
+            Button editButton = new ThemeButton { Text = L10n.Get(TextId.Edit), Enabled = false };
+            Button deleteButton = new ThemeButton { Text = L10n.Get(TextId.Delete), Enabled = false };
             Button[] buttons = { addButton, editButton, deleteButton };
             for (int i = 0; i < buttons.Length; i++)
             {
