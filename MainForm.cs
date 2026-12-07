@@ -15,6 +15,8 @@ namespace Taskinator
         private const int SectionHeaderHeight = 37;
         private const int ListRowHeight = 24;
         private const int ListActionsHeight = 31;
+        private const int TaskDetailsMinimumWidth = 215;
+        private const int TaskListMinimumWidth = 240;
         private const int ReminderDisplayMilliseconds = 10000;
         private const uint InvalidateRegion = 0x0001; // RDW_INVALIDATE
         private const uint IncludeChildren = 0x0080; // RDW_ALLCHILDREN
@@ -46,10 +48,14 @@ namespace Taskinator
         private ListBox listsListBox;
         private bool loadingLists;
         private TaskListBox tasksListBox;
+        private TaskDetailsPanel taskDetailsPanel;
+        private Panel detailsColumn;
+        private Splitter detailsSplitter;
         private readonly ToolTip actionToolTip = new ToolTip();
         private ToolStrip topStrip;
         private ToolStripButton settingsMenuButton;
         private ToolStripButton searchButton;
+        private ToolStripButton taskDetailsButton;
         private ToolStripDropDownButton helpButton;
         private ToolStripMenuItem helpMenuItem;
         private ToolStripMenuItem aboutMenuItem;
@@ -99,7 +105,7 @@ namespace Taskinator
                 MessageBox.Show(
                     this,
                     L10n.Get(TextId.LoadFailed) + "\r\n\r\n" + loadError,
-                    "Taskinator",
+                    Program.AppName,
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
             }
@@ -113,8 +119,8 @@ namespace Taskinator
         private void InitializeComponent()
         {
             Font = new Font("Tahoma", 8.25F);
-            MinimumSize = new Size(620, 380);
-            Size = MinimumSize;
+            MinimumSize = new Size(790, 380);
+            Size = new Size(960, 560);
             StartPosition = FormStartPosition.CenterScreen;
             Icon = applicationIcon;
 
@@ -154,6 +160,9 @@ namespace Taskinator
             };
             shortcutCommands.Add(TextId.About, ShowAbout);
             topStrip.Items.Add(helpButton);
+            taskDetailsButton = new ToolStripButton { Alignment = ToolStripItemAlignment.Right };
+            taskDetailsButton.Click += delegate { SetTaskDetailsVisibility(!store.ShowTaskDetails); };
+            topStrip.Items.Add(taskDetailsButton);
 
             Panel mainContent = new Panel();
             mainContent.Dock = DockStyle.Fill;
@@ -208,12 +217,7 @@ namespace Taskinator
             listTitleLabel = CreateSectionTitle();
             tasksHeader.Controls.Add(listTitleLabel);
 
-            taskButtonsPanel = new TaskActionsPanel();
-            taskButtonsPanel.AutoSize = true;
-            taskButtonsPanel.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            taskButtonsPanel.Dock = DockStyle.Right;
-            taskButtonsPanel.Padding = new Padding(0, 2, 0, 0);
-            taskButtonsPanel.WrapContents = false;
+            taskButtonsPanel = new ThemeHeaderActions();
             addTaskButton = CreateActionButton(ActionGlyph.Plus, TextId.CreateTask, AddTaskButton_Click);
             editTaskButton = CreateActionButton(ActionGlyph.Pencil, TextId.EditTask, EditTaskButton_Click);
             deleteTaskButton = CreateActionButton(ActionGlyph.Cross, TextId.DeleteTask, DeleteTaskButton_Click);
@@ -243,9 +247,43 @@ namespace Taskinator
             InitializeMoveMenus();
             EnableRowDragging(listsListBox);
             EnableRowDragging(tasksListBox);
-            mainSplit.Panel2.Padding = new Padding(0, 0, 0, ListActionsHeight);
-            mainSplit.Panel2.Controls.Add(new ThemeFrame(tasksListBox) { Dock = DockStyle.Fill });
-            mainSplit.Panel2.Controls.Add(tasksHeader);
+            Panel taskColumn = new Panel
+            {
+                Dock = DockStyle.Fill,
+                Padding = new Padding(0, 0, 0, ListActionsHeight),
+                TabIndex = 0
+            };
+            taskColumn.Controls.Add(new ThemeFrame(tasksListBox) { Dock = DockStyle.Fill });
+            taskColumn.Controls.Add(tasksHeader);
+            taskDetailsPanel = new TaskDetailsPanel(CreateSectionTitle(), Font, SectionHeaderHeight, ListActionsHeight, actionToolTip);
+            taskDetailsPanel.CloseRequested += delegate { SetTaskDetailsVisibility(false); };
+            taskDetailsPanel.SaveTaskRequested += SavePanelTask;
+            taskDetailsPanel.SaveSubtaskRequested += SavePanelSubtask;
+            detailsColumn = new Panel
+            {
+                Dock = DockStyle.Right,
+                Width = TodoStore.DefaultTaskDetailsWidth,
+                TabIndex = 1,
+                Visible = store.ShowTaskDetails
+            };
+            detailsSplitter = new Splitter
+            {
+                Dock = DockStyle.Right,
+                Width = 5,
+                MinSize = TaskDetailsMinimumWidth,
+                MinExtra = TaskListMinimumWidth,
+                Visible = store.ShowTaskDetails
+            };
+            detailsSplitter.SplitterMoved += TaskDetailsSplitter_Moved;
+            detailsSplitter.Paint += PaintTaskDetailsSplitter;
+            taskDetailsButton.Checked = store.ShowTaskDetails;
+            taskDetailsPanel.Dock = DockStyle.Fill;
+            detailsColumn.Controls.Add(taskDetailsPanel);
+            mainSplit.Panel2.Controls.Add(taskColumn);
+            mainSplit.Panel2.Controls.Add(detailsSplitter);
+            mainSplit.Panel2.Controls.Add(detailsColumn);
+            mainSplit.Panel2.ClientSizeChanged += delegate { ApplyTaskDetailsWidth(); };
+            ApplyTaskDetailsWidth();
 
             FormClosing += MainForm_FormClosing;
             Shown += MainForm_Shown;
@@ -397,6 +435,9 @@ namespace Taskinator
             listColumnTitleLabel.Text = L10n.Get(TextId.Lists);
             listsListBox.AccessibleName = listColumnTitleLabel.Text;
             tasksListBox.AccessibleName = L10n.Get(TextId.Tasks);
+            taskDetailsPanel.ApplyLanguage();
+            detailsSplitter.AccessibleName = L10n.Get(TextId.TaskDetails);
+            SetTaskDetailsButtonCaption();
             foreach (KeyValuePair<Button, TextId> action in actionText)
             {
                 SetActionCaption(action.Key, action.Value, action.Value);
@@ -423,6 +464,10 @@ namespace Taskinator
         // Executes a configured command when its shortcut is pressed.
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
+            if (taskDetailsPanel != null && taskDetailsPanel.EditorHasFocus && keyData != Keys.F1)
+            {
+                return base.ProcessCmdKey(ref msg, keyData);
+            }
             Action command;
             if (keyData == Keys.F1)
             {
@@ -528,9 +573,10 @@ namespace Taskinator
             // SplitContainer получает фактический размер только после показа формы.
             // Поэтому ограничения задаются здесь, а не в InitializeComponent.
             mainSplit.Panel1MinSize = 155;
-            mainSplit.Panel2MinSize = 350;
+            mainSplit.Panel2MinSize = 550;
             int maximumDistance = mainSplit.ClientSize.Width - mainSplit.Panel2MinSize - mainSplit.SplitterWidth;
             mainSplit.SplitterDistance = Math.Min(205, maximumDistance);
+            ApplyTaskDetailsWidth();
         }
 
         // Creates the tray menu and attaches actions to the notification icon.
@@ -547,7 +593,7 @@ namespace Taskinator
             trayMenu.Items.Add(trayOpenItem);
             trayMenu.Items.Add(trayExitItem);
             trayIcon.Icon = Icon;
-            trayIcon.Text = "Taskinator";
+            trayIcon.Text = Program.AppName;
             trayIcon.ContextMenuStrip = trayMenu;
             trayIcon.DoubleClick += ShowMainWindow_Click;
             trayIcon.BalloonTipClicked += ShowMainWindow_Click;
@@ -684,6 +730,11 @@ namespace Taskinator
         {
             tasksListBox.BeginUpdate();
             tasksListBox.Items.Clear();
+            tasksListBox.ShowDescriptions = store.ShowTaskDescriptions;
+            tasksListBox.ShowSubtaskProgress = store.ShowTaskSubtaskProgress;
+            tasksListBox.ShowTags = store.ShowTaskTags;
+            tasksListBox.ShowReminders = store.ShowTaskReminders;
+            tasksListBox.ShowSources = store.ShowTaskSources;
             tasksListBox.SetTags(store.Tags);
             TodoList list = CurrentList;
             MetaList metaList = CurrentMetaList;
@@ -798,14 +849,148 @@ namespace Taskinator
         private void UpdateTaskControls()
         {
             bool hasList = CurrentList != null;
-            int selectedCount = tasksListBox.SelectedTasks().Length;
-            bool subtaskSelected = tasksListBox.SelectedSubtask != null;
+            TodoItem[] selected = tasksListBox.SelectedTasks();
+            int selectedCount = selected.Length;
+            TaskListBox.SubtaskRow subtask = tasksListBox.SelectedSubtask;
+            bool subtaskSelected = subtask != null;
             renameListButton.Enabled = deleteListButton.Enabled = hasList;
             addTaskButton.Enabled = store.Lists.Count > 0;
             editTaskButton.Enabled = subtaskSelected || selectedCount == 1;
             deleteTaskButton.Enabled = subtaskSelected || selectedCount > 0;
             SetActionCaption(editTaskButton, subtaskSelected ? TextId.EditSubtask : TextId.EditTask, TextId.EditTask);
             SetActionCaption(deleteTaskButton, subtaskSelected ? TextId.DeleteSubtask : TextId.DeleteTask, TextId.DeleteTask);
+            UpdateTaskDetails(selected, subtask);
+        }
+
+        private void UpdateTaskDetails(TodoItem[] selected, TaskListBox.SubtaskRow subtask)
+        {
+            TodoItem editingTask = taskDetailsPanel.EditingTask;
+            TodoSubtask editingSubtask = taskDetailsPanel.EditingSubtask;
+            if (editingTask != null && (!store.Lists.Any(source => source.Items.Contains(editingTask)) ||
+                (editingSubtask != null && !editingTask.Subtasks.Contains(editingSubtask))))
+            {
+                taskDetailsPanel.EndEdit();
+            }
+            TodoItem task = subtask != null ? subtask.Parent : selected.Length == 1 ? selected[0] : null;
+            TodoList list = task == null ? null : CurrentList ?? store.Lists.Find(source => source.Items.Contains(task));
+            taskDetailsPanel.ShowSelection(task, list, subtask == null ? null : subtask.Subtask, store.Tags, selected.Length);
+        }
+
+        private void SetTaskDetailsVisibility(bool visible)
+        {
+            if (!visible && detailsColumn.ContainsFocus)
+            {
+                tasksListBox.Focus();
+            }
+            store.ShowTaskDetails = visible;
+            if (visible)
+            {
+                ApplyTaskDetailsWidth();
+            }
+            detailsColumn.Visible = visible;
+            detailsSplitter.Visible = visible;
+            taskDetailsButton.Checked = visible;
+            SetTaskDetailsButtonCaption();
+            SaveData();
+        }
+
+        private void ApplyTaskDetailsWidth()
+        {
+            int available = mainSplit.Panel2.ClientSize.Width - detailsSplitter.Width - TaskListMinimumWidth;
+            if (available >= TaskDetailsMinimumWidth)
+            {
+                detailsColumn.Width = Math.Min(available, Math.Max(TaskDetailsMinimumWidth, store.TaskDetailsWidth));
+            }
+        }
+
+        private void TaskDetailsSplitter_Moved(object sender, SplitterEventArgs e)
+        {
+            if (detailsColumn.Width != store.TaskDetailsWidth)
+            {
+                store.TaskDetailsWidth = detailsColumn.Width;
+                SaveData();
+            }
+        }
+
+        private void PaintTaskDetailsSplitter(object sender, PaintEventArgs e)
+        {
+            ThemeStyle theme = ThemeStyle.Current;
+            using (var brush = new SolidBrush(theme == null ? SystemColors.ControlDark : theme.Border))
+            {
+                int x = (detailsSplitter.Width - 2) / 2;
+                int y = detailsSplitter.Height / 2 - 5;
+                for (int i = 0; i < 3; i++)
+                {
+                    e.Graphics.FillRectangle(brush, x, y + 4 * i, 2, 2);
+                }
+            }
+        }
+
+        private void SetTaskDetailsButtonCaption()
+        {
+            taskDetailsButton.Text = L10n.Get(TextId.TaskDetails);
+            taskDetailsButton.ToolTipText = L10n.Get(store.ShowTaskDetails ? TextId.CloseTaskDetails : TextId.ShowTaskDetails);
+        }
+
+        private void SavePanelTask(TodoItem item, TaskEditorForm editor)
+        {
+            TodoItem[] selected = tasksListBox.SelectedTasks();
+            TaskListBox.SubtaskRow selectedSubtask = tasksListBox.SelectedSubtask;
+            int top = tasksListBox.TopIndex;
+            TodoItem updated = SaveTaskEditor(item, editor);
+            if (updated == null)
+            {
+                return;
+            }
+
+            taskDetailsPanel.EndEdit();
+            if (selectedSubtask != null && selectedSubtask.Parent != item)
+            {
+                ReloadSubtaskSelection(selectedSubtask.Parent, selectedSubtask.Parent.Subtasks.IndexOf(selectedSubtask.Subtask));
+                return;
+            }
+            LoadTasks();
+            if (selectedSubtask != null || (selected.Length == 1 && selected[0] == item))
+            {
+                SelectTask(updated);
+            }
+            else
+            {
+                RestoreTaskSelection(Array.ConvertAll(selected, task => task == item ? updated : task), top);
+            }
+        }
+
+        private bool SavePanelSubtask(TodoSubtask subtask, string title, string description)
+        {
+            string previousTitle = subtask.Title;
+            string previousDescription = subtask.Description;
+            if (title == previousTitle && description == (previousDescription ?? String.Empty))
+            {
+                return true;
+            }
+            subtask.Title = title;
+            subtask.Description = description;
+            if (!TrySaveData(store, delegate
+            {
+                subtask.Title = previousTitle;
+                subtask.Description = previousDescription;
+            }))
+            {
+                return false;
+            }
+            TaskListBox.SubtaskRow selectedSubtask = tasksListBox.SelectedSubtask;
+            if (selectedSubtask != null)
+            {
+                ReloadSubtaskSelection(selectedSubtask.Parent, selectedSubtask.Parent.Subtasks.IndexOf(selectedSubtask.Subtask));
+            }
+            else
+            {
+                TodoItem[] selected = tasksListBox.SelectedTasks();
+                int top = tasksListBox.TopIndex;
+                LoadTasks();
+                RestoreTaskSelection(selected, top);
+            }
+            return true;
         }
 
         // Loads the tasks for the newly selected list or view.
@@ -1038,7 +1223,7 @@ namespace Taskinator
             DialogResult answer = MessageBox.Show(
                 this,
                 L10n.Format(TextId.ConfirmDeleteList, list.Name),
-                "Taskinator",
+                Program.AppName,
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Warning,
                 MessageBoxDefaultButton.Button2);
@@ -1233,7 +1418,7 @@ namespace Taskinator
         {
             if (store.Lists.Count == 0)
             {
-                MessageBox.Show(this, L10n.Get(TextId.ListRequired), "Taskinator", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(this, L10n.Get(TextId.ListRequired), Program.AppName, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
@@ -1288,12 +1473,6 @@ namespace Taskinator
                 return;
             }
 
-            TodoList list = CurrentList ?? store.Lists.Find(source => source.Items.Contains(item));
-            if (list == null)
-            {
-                return;
-            }
-
             using (TaskEditorForm dialog = new TaskEditorForm(item, store.Tags))
             {
                 if (dialog.ShowDialog(this) != DialogResult.OK)
@@ -1301,22 +1480,35 @@ namespace Taskinator
                     return;
                 }
 
-                TodoItem updated = item.WithTags(dialog.TagIds);
-                updated.Title = dialog.TaskTitle;
-                updated.Description = dialog.Description;
-                updated.Subtasks = dialog.Subtasks;
-                updated.TitleColorIndex = dialog.TitleColorIndex;
-                updated.IsComplete = dialog.IsComplete;
-                ReminderSchedule.Update(updated, dialog.ReminderUtc, dialog.ReminderAdvanceMinutes);
-                int index = list.Items.IndexOf(item);
-                list.Items[index] = updated;
-                if (!TrySaveData(store, delegate { list.Items[index] = item; }))
+                TodoItem updated = SaveTaskEditor(item, dialog);
+                if (updated == null)
                 {
                     return;
                 }
                 LoadTasks();
                 SelectTask(updated);
             }
+        }
+
+        private TodoItem SaveTaskEditor(TodoItem item, TaskEditorForm editor)
+        {
+            TodoList list = store.Lists.Find(source => source.Items.Contains(item));
+            if (list == null)
+            {
+                return null;
+            }
+            List<string> tags = editor.TagIds;
+            tags.RemoveAll(id => !store.Tags.Any(tag => tag.Id == id));
+            TodoItem updated = item.WithTags(tags);
+            updated.Title = editor.TaskTitle;
+            updated.Description = editor.Description;
+            updated.Subtasks = editor.Subtasks;
+            updated.TitleColorIndex = editor.TitleColorIndex;
+            updated.IsComplete = editor.IsComplete;
+            ReminderSchedule.Update(updated, editor.ReminderUtc, editor.ReminderAdvanceMinutes);
+            int index = list.Items.IndexOf(item);
+            list.Items[index] = updated;
+            return TrySaveData(store, delegate { list.Items[index] = item; }) ? updated : null;
         }
 
         // Deletes the selected tasks or delegates deletion to the selected subtask.
@@ -1340,7 +1532,7 @@ namespace Taskinator
                 selected.Length == 1
                     ? L10n.Format(TextId.ConfirmDeleteTask, selected[0].Title)
                     : L10n.Format(TextId.ConfirmDeleteSelectedTasks, selected.Length),
-                "Taskinator",
+                Program.AppName,
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Warning,
                 MessageBoxDefaultButton.Button2);
@@ -1384,7 +1576,7 @@ namespace Taskinator
         private void DeleteSubtask(TaskListBox.SubtaskRow child)
         {
             DialogResult answer = MessageBox.Show(this, L10n.Format(TextId.ConfirmDeleteSubtask, child.Subtask.Title),
-                "Taskinator", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
+                Program.AppName, MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
             if (answer != DialogResult.Yes)
             {
                 return;
@@ -1445,6 +1637,7 @@ namespace Taskinator
             {
                 tasksListBox.Invalidate();
                 listsListBox.Invalidate();
+                UpdateTaskDetails(tasksListBox.SelectedTasks(), tasksListBox.SelectedSubtask);
                 if (complete && !store.MuteNonReminderSounds)
                 {
                     SoundPacks.Play(store.SoundFolder, SoundPacks.TaskCompleteFile);
@@ -1464,7 +1657,7 @@ namespace Taskinator
             DialogResult answer = MessageBox.Show(
                 this,
                 L10n.Format(TextId.ConfirmDeleteCompletedTasks, list.Name),
-                "Taskinator",
+                Program.AppName,
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Warning,
                 MessageBoxDefaultButton.Button2);
@@ -1696,7 +1889,7 @@ namespace Taskinator
                 MessageBox.Show(
                     this,
                     L10n.Get(TextId.SaveFailed) + "\r\n\r\n" + exception.Message,
-                    "Taskinator",
+                    Program.AppName,
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
                 return false;
@@ -1749,21 +1942,5 @@ namespace Taskinator
             }
         }
 
-        private sealed class TaskActionsPanel : FlowLayoutPanel
-        {
-            // Paints the task action panel with the current theme.
-            protected override void OnPaintBackground(PaintEventArgs e)
-            {
-                ThemeStyle theme = ThemeStyle.Current;
-                if (theme == null)
-                {
-                    base.OnPaintBackground(e);
-                }
-                else
-                {
-                    ThemeStyle.PaintHeader(e.Graphics, ClientRectangle, theme);
-                }
-            }
-        }
     }
 }

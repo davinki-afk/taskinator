@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <language name="English" culture="en-US">
-  <text key="WindowTitle">Taskinator — To-do list</text>
+  <text key="WindowTitle">Taskinator Beta Interface — To-do list</text>
   <text key="Settings">Settings</text>
   <text key="About">About</text>
-  <text key="AboutTitle">Taskinator - To-Do List</text>
+  <text key="AboutTitle">Taskinator Beta Interface - To-Do List</text>
   <text key="AboutCredits">Author: Nordy; Icons: Yusuke Kamiyamane;&#13;&#10;Logo: Daniel Myslivets</text>
   <text key="Search">Search</text>
   <text key="Help">Help</text>
@@ -29,7 +29,7 @@
   <text key="InterfaceLanguage">Interface language</text>
   <text key="Appearance">Appearance</text>
   <text key="General">General</text>
-  <text key="StartWithWindows">Start Taskinator when I sign in to Windows</text>
+  <text key="StartWithWindows">Start Taskinator Beta Interface when I sign in to Windows</text>
   <text key="ShowWindowOnStartup">Show window on automatic startup</text>
   <text key="StartupChangeFailed">Could not change the Windows startup setting.</text>
   <text key="InterfaceTheme">Interface theme</text>
@@ -71,7 +71,7 @@
   <text key="MoveDown">Move down</text>
   <text key="MoveToList">Move to list</text>
   <text key="Tasks">Tasks</text>
-  <text key="OpenTaskinator">Open Taskinator</text>
+  <text key="OpenTaskinator Beta Interface">Open Taskinator Beta Interface</text>
   <text key="Exit">Exit</text>
   <text key="ListName">List name</text>
   <text key="ConfirmDeleteList">Delete “{0}” and all its tasks?</text>
@@ -183,4 +183,17 @@
   <text key="SoundFolderContainsLinks">The selected folder contains a file or folder link.</text>
   <text key="SoundImportFailed">Could not import the sound folder.</text>
   <text key="SoundDeleteFailed">Could not delete the sound folder.</text>
+  <text key="TaskDetails">Task details</text>
+  <text key="TaskDetailsEmpty">Select a task or subtask.</text>
+  <text key="TaskDetailsMultiple">Tasks selected: {0}</text>
+  <text key="TaskDetailsList">List</text>
+  <text key="TaskDetailsStatus">Status</text>
+  <text key="TaskDetailsComplete">Completed</text>
+  <text key="TaskDetailsIncomplete">Incomplete</text>
+  <text key="CloseTaskDetails">Close task details</text>
+  <text key="ShowTaskDetails">Show task details</text>
+  <text key="SaveTaskDetails">Save</text>
+  <text key="TaskListRows">Lines in the task list</text>
+  <text key="TaskListSubtaskProgress">Subtask progress</text>
+  <text key="TaskListSource">List name</text>
 </language>

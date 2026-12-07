@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <language name="Українська" culture="uk-UA">
-  <text key="WindowTitle">Taskinator — список завдань</text>
+  <text key="WindowTitle">Taskinator Beta Interface — список завдань</text>
   <text key="Settings">Налаштування</text>
   <text key="About">Про програму</text>
-  <text key="AboutTitle">Taskinator - список завдань</text>
+  <text key="AboutTitle">Taskinator Beta Interface - список завдань</text>
   <text key="AboutCredits">Автор: Nordy; Піктограми: Yusuke Kamiyamane;&#13;&#10;Логотип: Daniel Myslivets</text>
   <text key="Search">Пошук</text>
   <text key="Help">Допомога</text>
@@ -29,7 +29,7 @@
   <text key="InterfaceLanguage">Мова інтерфейсу</text>
   <text key="Appearance">Оформлення</text>
   <text key="General">Загальні</text>
-  <text key="StartWithWindows">Запускати Taskinator під час входу в Windows</text>
+  <text key="StartWithWindows">Запускати Taskinator Beta Interface під час входу в Windows</text>
   <text key="ShowWindowOnStartup">Показувати вікно під час автозапуску</text>
   <text key="StartupChangeFailed">Не вдалося змінити налаштування автозапуску.</text>
   <text key="InterfaceTheme">Тема інтерфейсу</text>
@@ -71,7 +71,7 @@
   <text key="MoveDown">Перемістити вниз</text>
   <text key="MoveToList">Перенести до списку</text>
   <text key="Tasks">Завдання</text>
-  <text key="OpenTaskinator">Відкрити Taskinator</text>
+  <text key="OpenTaskinator Beta Interface">Відкрити Taskinator Beta Interface</text>
   <text key="Exit">Вихід</text>
   <text key="ListName">Назва списку</text>
   <text key="ConfirmDeleteList">Видалити список «{0}» разом з усіма завданнями?</text>
@@ -183,4 +183,17 @@
   <text key="SoundFolderContainsLinks">У вибраній папці є посилання на файл або папку.</text>
   <text key="SoundImportFailed">Не вдалося імпортувати папку зі звуками.</text>
   <text key="SoundDeleteFailed">Не вдалося видалити папку зі звуками.</text>
+  <text key="TaskDetails">Відомості про завдання</text>
+  <text key="TaskDetailsEmpty">Виберіть завдання або підзавдання.</text>
+  <text key="TaskDetailsMultiple">Вибрано завдань: {0}</text>
+  <text key="TaskDetailsList">Список</text>
+  <text key="TaskDetailsStatus">Стан</text>
+  <text key="TaskDetailsComplete">Виконано</text>
+  <text key="TaskDetailsIncomplete">Не виконано</text>
+  <text key="CloseTaskDetails">Закрити панель відомостей</text>
+  <text key="ShowTaskDetails">Показати панель відомостей</text>
+  <text key="SaveTaskDetails">Зберегти</text>
+  <text key="TaskListRows">Рядки у списку завдань</text>
+  <text key="TaskListSubtaskProgress">Перебіг виконання підзавдань</text>
+  <text key="TaskListSource">Назва списку</text>
 </language>

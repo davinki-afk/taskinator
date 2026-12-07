@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <language name="Русский" culture="ru-RU">
-  <text key="WindowTitle">Taskinator — список задач</text>
+  <text key="WindowTitle">Taskinator Beta Interface — список задач</text>
   <text key="Settings">Настройки</text>
   <text key="About">О программе</text>
-  <text key="AboutTitle">Taskinator - список задач</text>
+  <text key="AboutTitle">Taskinator Beta Interface - список задач</text>
   <text key="AboutCredits">Автор: Nordy; Иконки: Yusuke Kamiyamane;&#13;&#10;Логотип: Daniel Myslivets</text>
   <text key="Search">Поиск</text>
   <text key="Help">Помощь</text>
@@ -29,7 +29,7 @@
   <text key="InterfaceLanguage">Язык интерфейса</text>
   <text key="Appearance">Оформление</text>
   <text key="General">Общие</text>
-  <text key="StartWithWindows">Запускать Taskinator при входе в Windows</text>
+  <text key="StartWithWindows">Запускать Taskinator Beta Interface при входе в Windows</text>
   <text key="ShowWindowOnStartup">Показывать окно при автозапуске</text>
   <text key="StartupChangeFailed">Не удалось изменить настройку автозапуска.</text>
   <text key="InterfaceTheme">Тема интерфейса</text>
@@ -71,7 +71,7 @@
   <text key="MoveDown">Переместить вниз</text>
   <text key="MoveToList">Перенести в список</text>
   <text key="Tasks">Задачи</text>
-  <text key="OpenTaskinator">Открыть Taskinator</text>
+  <text key="OpenTaskinator Beta Interface">Открыть Taskinator Beta Interface</text>
   <text key="Exit">Выход</text>
   <text key="ListName">Название списка</text>
   <text key="ConfirmDeleteList">Удалить список «{0}» вместе со всеми задачами?</text>
@@ -183,4 +183,17 @@
   <text key="SoundFolderContainsLinks">В выбранной папке есть ссылка на файл или папку.</text>
   <text key="SoundImportFailed">Не удалось импортировать папку со звуками.</text>
   <text key="SoundDeleteFailed">Не удалось удалить папку со звуками.</text>
+  <text key="TaskDetails">Сведения о задаче</text>
+  <text key="TaskDetailsEmpty">Выберите задачу или подзадачу.</text>
+  <text key="TaskDetailsMultiple">Выбрано задач: {0}</text>
+  <text key="TaskDetailsList">Список</text>
+  <text key="TaskDetailsStatus">Состояние</text>
+  <text key="TaskDetailsComplete">Выполнено</text>
+  <text key="TaskDetailsIncomplete">Не выполнено</text>
+  <text key="CloseTaskDetails">Закрыть панель сведений</text>
+  <text key="ShowTaskDetails">Показать панель сведений</text>
+  <text key="SaveTaskDetails">Сохранить</text>
+  <text key="TaskListRows">Строки в списке задач</text>
+  <text key="TaskListSubtaskProgress">Ход выполнения подзадач</text>
+  <text key="TaskListSource">Название списка</text>
 </language>

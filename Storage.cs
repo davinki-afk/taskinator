@@ -17,7 +17,7 @@ namespace Taskinator
         {
             string folder = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                "Taskinator");
+                Program.AppName);
             fileName = Path.Combine(folder, "lists.xml");
         }
 
@@ -37,7 +37,7 @@ namespace Taskinator
             {
                 if (exception is FileNotFoundException || exception is DirectoryNotFoundException)
                 {
-                    return new TodoStore { Language = L10n.DetectLanguage() };
+                    return new TodoStore { Language = L10n.DetectLanguage(), StartWithWindows = false };
                 }
 
                 preserveUnreadableFile = true;

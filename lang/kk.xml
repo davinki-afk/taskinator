@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <language name="Қазақша" culture="kk-KZ">
-  <text key="WindowTitle">Taskinator — тапсырмалар тізімі</text>
+  <text key="WindowTitle">Taskinator Beta Interface — тапсырмалар тізімі</text>
   <text key="Settings">Баптаулар</text>
   <text key="About">Бағдарлама туралы</text>
-  <text key="AboutTitle">Taskinator - тапсырмалар тізімі</text>
+  <text key="AboutTitle">Taskinator Beta Interface - тапсырмалар тізімі</text>
   <text key="AboutCredits">Автор: Nordy; Белгішелер: Yusuke Kamiyamane;&#13;&#10;Логотип: Daniel Myslivets</text>
   <text key="Search">Іздеу</text>
   <text key="Help">Көмек</text>
@@ -29,7 +29,7 @@
   <text key="InterfaceLanguage">Интерфейс тілі</text>
   <text key="Appearance">Безендіру</text>
   <text key="General">Жалпы</text>
-  <text key="StartWithWindows">Windows жүйесіне кіргенде Taskinator іске қосылсын</text>
+  <text key="StartWithWindows">Windows жүйесіне кіргенде Taskinator Beta Interface іске қосылсын</text>
   <text key="ShowWindowOnStartup">Автоматты іске қосылғанда терезені көрсету</text>
   <text key="StartupChangeFailed">Автоматты іске қосу параметрін өзгерту мүмкін болмады.</text>
   <text key="InterfaceTheme">Интерфейс тақырыбы</text>
@@ -71,7 +71,7 @@
   <text key="MoveDown">Төмен жылжыту</text>
   <text key="MoveToList">Тізімге жылжыту</text>
   <text key="Tasks">Тапсырмалар</text>
-  <text key="OpenTaskinator">Taskinator-ды ашу</text>
+  <text key="OpenTaskinator Beta Interface">Taskinator Beta Interface-ды ашу</text>
   <text key="Exit">Шығу</text>
   <text key="ListName">Тізім атауы</text>
   <text key="ConfirmDeleteList">«{0}» тізімі барлық тапсырмасымен бірге жойылсын ба?</text>
@@ -183,4 +183,17 @@
   <text key="SoundFolderContainsLinks">Таңдалған қалтада файлға немесе қалтаға сілтеме бар.</text>
   <text key="SoundImportFailed">Дыбыс қалтасын импорттау мүмкін болмады.</text>
   <text key="SoundDeleteFailed">Дыбыс қалтасын жою мүмкін болмады.</text>
+  <text key="TaskDetails">Тапсырма туралы мәлімет</text>
+  <text key="TaskDetailsEmpty">Тапсырманы немесе ішкі тапсырманы таңдаңыз.</text>
+  <text key="TaskDetailsMultiple">Таңдалған тапсырмалар: {0}</text>
+  <text key="TaskDetailsList">Тізім</text>
+  <text key="TaskDetailsStatus">Күйі</text>
+  <text key="TaskDetailsComplete">Аяқталды</text>
+  <text key="TaskDetailsIncomplete">Аяқталмады</text>
+  <text key="CloseTaskDetails">Мәліметтер тақтасын жабу</text>
+  <text key="ShowTaskDetails">Мәліметтер тақтасын көрсету</text>
+  <text key="SaveTaskDetails">Сақтау</text>
+  <text key="TaskListRows">Тапсырмалар тізіміндегі жолдар</text>
+  <text key="TaskListSubtaskProgress">Ішкі тапсырмалардың орындалуы</text>
+  <text key="TaskListSource">Тізім атауы</text>
 </language>

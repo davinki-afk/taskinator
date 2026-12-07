@@ -35,6 +35,7 @@ namespace Taskinator
             DisplayMember = "Title";
             DrawMode = DrawMode.OwnerDrawVariable;
             IntegralHeight = false;
+            ShowDescriptions = ShowSubtaskProgress = ShowTags = ShowReminders = ShowSources = true;
         }
 
         public event Action<TodoItem> CompletionRequested;
@@ -45,6 +46,11 @@ namespace Taskinator
 
         internal string SearchQuery { get; set; }
         internal bool HighlightReminder { get; set; }
+        internal bool ShowDescriptions { get; set; }
+        internal bool ShowSubtaskProgress { get; set; }
+        internal bool ShowTags { get; set; }
+        internal bool ShowReminders { get; set; }
+        internal bool ShowSources { get; set; }
 
         internal sealed class SearchResult
         {
@@ -224,7 +230,7 @@ namespace Taskinator
             TodoSubtask subtask = result != null ? result.Subtask : child == null ? null : child.Subtask;
             if (subtask != null)
             {
-                lines += String.IsNullOrWhiteSpace(subtask.Description) ? 0 : 1;
+                lines += HasDescription(subtask.Description) ? 1 : 0;
                 if (result != null)
                 {
                     lines += task.ReminderUtc.HasValue ? 2 : 1;
@@ -232,11 +238,11 @@ namespace Taskinator
             }
             else if (task != null)
             {
-                lines += HasDescription(task) ? 1 : 0;
-                lines += task.Subtasks.Count > 0 ? 1 : 0;
-                lines += GetTags(task).Any() ? 1 : 0;
-                lines += task.ReminderUtc.HasValue ? 1 : 0;
-                lines += result != null || taskSources.ContainsKey(task) ? 1 : 0;
+                lines += HasDescription(task.Description) ? 1 : 0;
+                lines += ShowSubtaskProgress && task.Subtasks.Count > 0 ? 1 : 0;
+                lines += ShowTags && GetTags(task).Any() ? 1 : 0;
+                lines += ShowReminders && task.ReminderUtc.HasValue ? 1 : 0;
+                lines += ShowSources && (result != null || taskSources.ContainsKey(task)) ? 1 : 0;
             }
             e.ItemHeight = Font.Height * lines + VerticalPadding * 2;
         }
@@ -334,7 +340,7 @@ namespace Taskinator
             {
                 Font font = completedFont ?? e.Font;
                 DrawTaskLine(e.Graphics, subtask.Title, SearchQuery, font, bounds, color, background);
-                if (!String.IsNullOrWhiteSpace(subtask.Description))
+                if (HasDescription(subtask.Description))
                 {
                     bounds.Offset(0, bounds.Height);
                     Color descriptionColor = selectedOrHighContrast ? color : Color.DimGray;
@@ -387,44 +393,55 @@ namespace Taskinator
         {
             Rectangle textBounds = GetTextBounds(e);
             int lineHeight = textBounds.Height;
-            DrawTaskLine(e.Graphics, task.Title ?? String.Empty, SearchQuery, font, textBounds,
+            bool expandable = task.Subtasks.Count > 0 && Items[e.Index] is TodoItem;
+            Rectangle titleBounds = textBounds;
+            if (expandable && !ShowSubtaskProgress)
+            {
+                titleBounds = DrawSubtaskDisclosure(e, textBounds, titleColor);
+            }
+            DrawTaskLine(e.Graphics, task.Title ?? String.Empty, SearchQuery, font, titleBounds,
                 titleColor, rowBackground, task.IsComplete ? -1 : task.TitleColorIndex);
-            if (HasDescription(task))
+            if (HasDescription(task.Description))
             {
                 textBounds.Offset(0, lineHeight);
                 DrawTaskLine(e.Graphics, GetDescription(task), SearchQuery, font, textBounds, descriptionColor, rowBackground);
             }
-            if (task.Subtasks.Count > 0)
+            if (ShowSubtaskProgress && task.Subtasks.Count > 0)
             {
                 textBounds.Offset(0, lineHeight);
                 string progress = L10n.Format(TextId.SubtaskProgress,
                     task.Subtasks.Count(subtask => subtask.IsComplete), task.Subtasks.Count);
-                Rectangle progressBounds = textBounds;
-                if (Items[e.Index] is TodoItem)
-                {
-                    DrawDisclosureArrow(e.Graphics, progressBounds.Left + 4, progressBounds.Top + lineHeight / 2,
-                        HasExpandedSubtasks(e.Index), titleColor);
-                    progressBounds.X += DisclosureWidth;
-                    progressBounds.Width = Math.Max(0, progressBounds.Width - DisclosureWidth);
-                }
+                Rectangle progressBounds = expandable ? DrawSubtaskDisclosure(e, textBounds, titleColor) : textBounds;
                 TextRenderer.DrawText(e.Graphics, progress, e.Font, progressBounds, descriptionColor, RowTextFlags);
             }
-            TodoTag[] tags = GetTags(task).ToArray();
-            if (tags.Length > 0)
+            if (ShowTags)
             {
-                textBounds.Offset(0, lineHeight);
-                DrawTags(e, tags, font, textBounds, titleColor, rowBackground, !task.IsComplete);
+                TodoTag[] tags = GetTags(task).ToArray();
+                if (tags.Length > 0)
+                {
+                    textBounds.Offset(0, lineHeight);
+                    DrawTags(e, tags, font, textBounds, titleColor, rowBackground, !task.IsComplete);
+                }
             }
-            if (task.ReminderUtc.HasValue)
+            if (ShowReminders && task.ReminderUtc.HasValue)
             {
                 textBounds.Offset(0, lineHeight);
                 DrawReminder(e.Graphics, task, font, textBounds, titleColor, rowBackground);
             }
-            if (list != null)
+            if (ShowSources && list != null)
             {
                 textBounds.Offset(0, lineHeight);
                 DrawListContext(e, list, list.Name, textBounds, descriptionColor);
             }
+        }
+
+        private Rectangle DrawSubtaskDisclosure(DrawItemEventArgs e, Rectangle bounds, Color color)
+        {
+            DrawDisclosureArrow(e.Graphics, bounds.Left + 4, bounds.Top + bounds.Height / 2,
+                HasExpandedSubtasks(e.Index), color);
+            bounds.X += DisclosureWidth;
+            bounds.Width = Math.Max(0, bounds.Width - DisclosureWidth);
+            return bounds;
         }
 
         // Draws the scheduled reminder time in the task row.
@@ -605,9 +622,9 @@ namespace Taskinator
         }
 
         // Checks whether a task has a displayable description.
-        private static bool HasDescription(TodoItem task)
+        private bool HasDescription(string description)
         {
-            return !String.IsNullOrWhiteSpace(task.Description);
+            return ShowDescriptions && !String.IsNullOrWhiteSpace(description);
         }
 
         // Returns the task description as a single-line preview.
@@ -862,7 +879,15 @@ namespace Taskinator
             {
                 return false;
             }
-            int top = bounds.Top + VerticalPadding + (HasDescription(task) ? Font.Height * 2 : Font.Height);
+            int top = bounds.Top + VerticalPadding;
+            if (ShowSubtaskProgress)
+            {
+                top += HasDescription(task.Description) ? Font.Height * 2 : Font.Height;
+            }
+            else if (location.X >= bounds.Left + TextInset + DisclosureWidth)
+            {
+                return false;
+            }
             return location.X >= bounds.Left + TextInset && location.Y >= top && location.Y < top + Font.Height;
         }
 

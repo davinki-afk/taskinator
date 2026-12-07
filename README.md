@@ -1,6 +1,8 @@
-# Taskinator
+# Taskinator Beta Interface
 
-Taskinator is a desktop task manager for Windows. You can maintain several to-do lists, break tasks into smaller steps, and receive reminders in the Windows notification area. Taskinator stores your lists, tasks, and settings locally in your user profile.
+Taskinator Beta Interface is a desktop task manager for Windows. You can maintain several to-do lists, break tasks into smaller steps, and receive reminders in the Windows notification area. Taskinator stores your lists, tasks, and settings locally in your user profile.
+
+The main window shows a task details pane on the right. Select a task or subtask to read its details. Drag the divider between the task list and the details pane to resize it. Close the pane with **×** and reopen it with **Task details** on the toolbar. Use the pencil in the pane to open the full task editor. You can change the name, title color, description, subtasks, tags, reminder, and completion state there. For a selected subtask, the pencil opens its name and description fields. Under **Settings → Appearance → Lines in the task list**, choose which details appear beneath task names. To bring tasks from the standard edition into the beta, import its XML or CSV export under **Settings → Import and export**. The beta uses its own data file and startup setting. Startup is off by default for a fresh beta profile.
 
 ## Lists and tasks
 
@@ -22,7 +24,7 @@ Closing the window keeps Taskinator running in the notification area. Double-cli
 
 - **Interface.** Taskinator supports Russian, English, Ukrainian, Belarusian, and Kazakh. You can choose the system theme or one of three Office 2003-style color schemes. In the Office themes, dialog buttons and list and task action buttons use vertical gradients, with yellow-orange highlights for hover, press, and selection. Disabled buttons use muted colors. The top toolbar uses its own theme renderer. In Settings, you can also change keyboard shortcuts and choose whether the list counter includes all tasks or only incomplete tasks.
 - **Sounds.** Under **Settings → Sounds**, you can select or import a folder containing WAV files. `taskcomplete.wav` plays when you complete a task, `reminder.wav` plays for an early reminder, and `alarm.wav` plays at the scheduled time. If a file is missing or cannot be played, Taskinator uses the corresponding sound from `sounds/default`. You can turn off the task completion sound separately.
-- **Storage.** Taskinator automatically saves tasks and settings to `%APPDATA%\Taskinator\lists.xml`. Copy this file to back up your tasks and settings.
+- **Storage.** Taskinator Beta Interface automatically saves tasks and settings to `%APPDATA%\Taskinator Beta Interface\lists.xml`. Copy this file to back up your tasks and settings.
 - **Import and export.** Under **Settings → Import and export**, you can export lists, tasks, subtasks, and tags in Taskinator's XML or CSV format. Importing adds records with new IDs and keeps the existing records. Click **OK** to apply the import.
 - **Help.** Choose **Help → Help Topics** to open the local CHM guide in the interface language.
 
@@ -57,7 +59,7 @@ On Windows, install MSBuild, a C# compiler, and the **.NET Framework 4.0** devel
 msbuild Taskinator\Taskinator.csproj /p:Configuration=Release /p:Platform=AnyCPU /p:BuildWin32xxTheme=false
 ```
 
-Run `Taskinator\bin\Release\Taskinator.exe`. For a debug build, replace `Release` with `Debug`. If you move the app, copy the entire output directory so the `icons`, `lang`, `sounds`, and `help` folders stay next to the executable. The build copies the precompiled CHM files automatically. If you edit the help source, rebuild `Taskinator.hhp` for the relevant language in HTML Help Workshop before building the app.
+Run `Taskinator\bin\Release\Taskinator Beta Interface.exe`. For a debug build, replace `Release` with `Debug`. If you move the app, copy the entire output directory so the `icons`, `lang`, `sounds`, and `help` folders stay next to the executable. The build copies the precompiled CHM files automatically. If you edit the help source, rebuild `Taskinator.hhp` for the relevant language in HTML Help Workshop before building the app.
 
 ### Build with Win32++
 
@@ -78,4 +80,4 @@ xcopy bin\Release Taskinator /E /I /Y
 ISCC.exe Taskinator.iss
 ```
 
-The installer is written to `Output\Taskinator-Setup.exe`. The script packages the executable, icons, translations, default sounds, and CHM help files. To distribute a build with the Win32++ DLLs, you can ship the entire MSBuild output directory.
+The installer is written to `Output\Taskinator-Beta-Interface-Setup.exe`. The script packages the executable, icons, translations, default sounds, and CHM help files. To distribute a build with the Win32++ DLLs, you can ship the entire MSBuild output directory.

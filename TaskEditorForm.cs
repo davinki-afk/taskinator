@@ -17,6 +17,7 @@ namespace Taskinator
         private readonly TextBox descriptionTextBox;
         private readonly CheckedListBox subtasksListBox;
         private readonly Panel tagsPanel;
+        private readonly List<TagEntry> tagEntries = new List<TagEntry>();
         private readonly TaskReminderEditor reminderEditor;
         private readonly CheckBox completedCheckBox;
 
@@ -38,13 +39,18 @@ namespace Taskinator
 
         // Builds the task editor with the task's current values and available tags.
         public TaskEditorForm(TodoItem item, IEnumerable<TodoTag> tags)
+            : this(item, tags, false)
+        {
+        }
+
+        internal TaskEditorForm(TodoItem item, IEnumerable<TodoTag> tags, bool embedded)
         {
             const int margin = 8;
             const int clientWidth = 350;
             const int contentWidth = clientWidth - 2 * margin;
             const int colorWidth = 124;
-            const int subtasksTop = 114;
-            const int tagsTop = subtasksTop + SubtaskSectionHeight + 20;
+            int subtasksTop = embedded ? 164 : 114;
+            int tagsTop = subtasksTop + SubtaskSectionHeight + 20;
             const int tagRows = 4;
             const int tagPadding = 2;
             const int tagBorder = ThemeFrame.BorderWidth;
@@ -53,40 +59,58 @@ namespace Taskinator
             ThemeStyle.StyleDialog(this);
             Text = L10n.Get(item == null ? TextId.NewTask : TextId.EditTask);
             Font = new Font("Tahoma", 8.25F);
-            FormBorderStyle = FormBorderStyle.Sizable;
+            TopLevel = !embedded;
+            FormBorderStyle = embedded ? FormBorderStyle.None : FormBorderStyle.Sizable;
             MaximizeBox = false;
             MinimizeBox = false;
             StartPosition = FormStartPosition.CenterParent;
+            Panel scrollContent = embedded ? new Panel { Dock = DockStyle.Top } : null;
+            Control fields = embedded ? (Control)scrollContent : this;
 
             tagsPanel = new Panel
             {
                 AccessibleName = L10n.Get(TextId.Tags),
                 AutoScroll = true,
-                BackColor = SystemColors.Window
+                BackColor = SystemColors.Window,
+                Padding = embedded ? new Padding(tagPadding) : Padding.Empty
             };
-            ToolTip tagToolTip = new ToolTip();
-            Disposed += delegate { tagToolTip.Dispose(); };
+            ToolTip editorToolTip = new ToolTip();
+            Disposed += delegate { editorToolTip.Dispose(); };
             tagsPanel.SuspendLayout();
             foreach (TodoTag tag in tags)
             {
-                int index = tagsPanel.Controls.Count;
+                int index = tagEntries.Count;
                 TagEntry entry = new TagEntry(tag)
                 {
-                    Location = new Point(tagPadding + index / tagRows * TagEntry.ColumnWidth,
-                        tagPadding + index % tagRows * TagEntry.RowHeight),
                     Checked = item != null && item.TagIds.Contains(tag.Id)
                 };
+                if (embedded)
+                {
+                    entry.Dock = DockStyle.Top;
+                }
+                else
+                {
+                    entry.Location = new Point(tagPadding + index / tagRows * TagEntry.ColumnWidth,
+                        tagPadding + index % tagRows * TagEntry.RowHeight);
+                }
+                entry.TabIndex = index;
+                tagEntries.Add(entry);
                 tagsPanel.Controls.Add(entry);
-                tagToolTip.SetToolTip(entry, entry.Text);
+                if (embedded)
+                {
+                    tagsPanel.Controls.SetChildIndex(entry, 0);
+                }
+                editorToolTip.SetToolTip(entry, entry.Text);
             }
-            int columnCount = (tagsPanel.Controls.Count + tagRows - 1) / tagRows;
+            int columnCount = (tagEntries.Count + tagRows - 1) / tagRows;
             int tagContentWidth = columnCount * TagEntry.ColumnWidth + 2 * tagPadding;
-            int tagsHeight = tagRows * TagEntry.RowHeight + 2 * (tagPadding + tagBorder);
-            if (tagContentWidth > contentWidth - 2 * tagBorder)
+            int visibleTagRows = embedded ? Math.Min(tagRows, tagEntries.Count) : tagRows;
+            int tagsHeight = visibleTagRows * TagEntry.RowHeight + 2 * (tagPadding + tagBorder);
+            if (!embedded && tagContentWidth > contentWidth - 2 * tagBorder)
             {
                 tagsHeight += SystemInformation.HorizontalScrollBarHeight;
             }
-            bool hasTags = tagsPanel.Controls.Count > 0;
+            bool hasTags = tagEntries.Count > 0;
             ThemeFrame tagsFrame = new ThemeFrame(tagsPanel)
             {
                 Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
@@ -94,67 +118,79 @@ namespace Taskinator
                 Size = new Size(contentWidth, tagsHeight),
                 Visible = hasTags
             };
-            tagsPanel.AutoScrollMinSize = new Size(tagContentWidth, 0);
+            tagsPanel.AutoScrollMinSize = embedded
+                ? new Size(0, tagEntries.Count * TagEntry.RowHeight + 2 * tagPadding)
+                : new Size(tagContentWidth, 0);
             tagsPanel.ResumeLayout(false);
             int reminderTop = hasTags ? tagsFrame.Bottom + 6 : tagsTop + 2;
-            reminderEditor = new TaskReminderEditor(item);
+            reminderEditor = new TaskReminderEditor(item, embedded);
             reminderEditor.Location = new Point(margin, reminderTop);
             reminderEditor.Width = contentWidth;
 
             int footerTop = reminderEditor.Bottom + 6;
             ClientSize = new Size(clientWidth, footerTop + buttonHeight + margin);
-            MinimumSize = SizeFromClientSize(ClientSize);
+            if (embedded)
+            {
+                scrollContent.Size = ClientSize;
+                AutoScroll = true;
+                AutoScrollMinSize = new Size(0, scrollContent.Height);
+                Controls.Add(scrollContent);
+            }
+            else
+            {
+                MinimumSize = SizeFromClientSize(ClientSize);
+            }
 
             Label titleLabel = new Label();
             titleLabel.AutoSize = true;
             titleLabel.Location = new Point(margin, 7);
             titleLabel.Text = L10n.Get(TextId.Task);
-            Controls.Add(titleLabel);
+            fields.Controls.Add(titleLabel);
 
             titleTextBox = new TextBox();
             titleTextBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             titleTextBox.Location = new Point(margin, 22);
-            titleTextBox.Width = contentWidth - colorWidth - 6;
+            titleTextBox.Width = embedded ? contentWidth : contentWidth - colorWidth - 6;
             titleTextBox.Text = item == null ? String.Empty : item.Title;
-            Controls.Add(titleTextBox);
+            fields.Controls.Add(titleTextBox);
 
             Label titleColorLabel = new Label();
-            titleColorLabel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            titleColorLabel.Anchor = AnchorStyles.Top | (embedded ? AnchorStyles.Left : AnchorStyles.Right);
             titleColorLabel.AutoSize = true;
             titleColorLabel.Text = L10n.Get(TextId.TitleColor);
-            titleColorLabel.Location = new Point(clientWidth - margin - colorWidth, 7);
-            Controls.Add(titleColorLabel);
+            titleColorLabel.Location = embedded ? new Point(margin, 49) : new Point(clientWidth - margin - colorWidth, 7);
+            fields.Controls.Add(titleColorLabel);
 
             titleColorComboBox = new ComboBox();
             titleColorComboBox.AccessibleName = L10n.Get(TextId.TitleColor);
-            titleColorComboBox.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            titleColorComboBox.Anchor = titleColorLabel.Anchor;
             titleColorComboBox.DrawMode = DrawMode.OwnerDrawFixed;
             titleColorComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
             titleColorComboBox.ItemHeight = 16;
-            titleColorComboBox.Location = new Point(titleColorLabel.Left, 22);
+            titleColorComboBox.Location = new Point(titleColorLabel.Left, titleColorLabel.Top + 15);
             titleColorComboBox.Width = colorWidth;
             titleColorComboBox.DrawItem += TitleColorComboBox_DrawItem;
             titleColorComboBox.Items.Add(L10n.Get(TextId.Default));
             titleColorComboBox.Items.AddRange(TagPalette.GetColorNames());
             titleColorComboBox.SelectedIndex = item != null && TagPalette.HasColor(item.TitleColorIndex)
                 ? item.TitleColorIndex + 1 : 0;
-            Controls.Add(titleColorComboBox);
+            fields.Controls.Add(titleColorComboBox);
 
             Label descriptionLabel = new Label();
             descriptionLabel.AutoSize = true;
-            descriptionLabel.Location = new Point(margin, 49);
+            descriptionLabel.Location = new Point(margin, embedded ? 99 : 49);
             descriptionLabel.Text = L10n.Get(TextId.Description);
-            Controls.Add(descriptionLabel);
+            fields.Controls.Add(descriptionLabel);
 
             descriptionTextBox = new TextBox();
             descriptionTextBox.AcceptsReturn = true;
             descriptionTextBox.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            descriptionTextBox.Location = new Point(margin, 64);
+            descriptionTextBox.Location = new Point(margin, descriptionLabel.Top + 15);
             descriptionTextBox.Multiline = true;
             descriptionTextBox.ScrollBars = ScrollBars.Vertical;
             descriptionTextBox.Size = new Size(contentWidth, 45);
             descriptionTextBox.Text = item == null ? String.Empty : item.Description;
-            Controls.Add(descriptionTextBox);
+            fields.Controls.Add(descriptionTextBox);
 
             subtasksListBox = new SubtaskListBox
             {
@@ -172,19 +208,20 @@ namespace Taskinator
                     subtasksListBox.Items.Add(subtask, subtask.IsComplete);
                 }
             }
-            Controls.Add(CreateSubtasksPanel(new Rectangle(margin, subtasksTop, contentWidth, SubtaskSectionHeight)));
+            fields.Controls.Add(CreateSubtasksPanel(
+                new Rectangle(margin, subtasksTop, contentWidth, SubtaskSectionHeight), embedded, editorToolTip));
 
             Label tagLabel = new Label();
             tagLabel.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             tagLabel.AutoSize = true;
             tagLabel.Location = new Point(margin, tagsTop - 15);
             tagLabel.Text = L10n.Get(hasTags ? TextId.Tags : TextId.NoTags);
-            Controls.Add(tagLabel);
+            fields.Controls.Add(tagLabel);
 
-            Controls.Add(tagsFrame);
+            fields.Controls.Add(tagsFrame);
 
             reminderEditor.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            Controls.Add(reminderEditor);
+            fields.Controls.Add(reminderEditor);
 
             completedCheckBox = new CheckBox();
             completedCheckBox.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
@@ -192,7 +229,12 @@ namespace Taskinator
             completedCheckBox.Location = new Point(margin, footerTop + 4);
             completedCheckBox.Text = L10n.Get(TextId.Completed);
             completedCheckBox.Checked = item != null && item.IsComplete;
-            Controls.Add(completedCheckBox);
+            fields.Controls.Add(completedCheckBox);
+
+            if (embedded)
+            {
+                return;
+            }
 
             Button okButton = new ThemeButton();
             okButton.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
@@ -259,7 +301,7 @@ namespace Taskinator
             get
             {
                 List<string> ids = new List<string>();
-                foreach (TagEntry entry in tagsPanel.Controls)
+                foreach (TagEntry entry in tagEntries)
                 {
                     if (entry.Checked)
                     {
@@ -277,13 +319,18 @@ namespace Taskinator
         protected override void OnShown(EventArgs e)
         {
             base.OnShown(e);
+            FocusTitle();
+        }
+
+        internal void FocusTitle()
+        {
             titleTextBox.Focus();
         }
 
         // Builds the subtask list and its editing controls.
-        private Panel CreateSubtasksPanel(Rectangle bounds)
+        private Panel CreateSubtasksPanel(Rectangle bounds, bool compact, ToolTip editorToolTip)
         {
-            const int buttonWidth = 110;
+            int buttonWidth = compact ? 32 : 110;
             int buttonLeft = bounds.Width - buttonWidth;
 
             Panel panel = new Panel
@@ -298,9 +345,10 @@ namespace Taskinator
                 Bounds = new Rectangle(0, SubtaskListTop, buttonLeft - 6, bounds.Height - SubtaskListTop)
             });
 
-            Button addButton = new ThemeButton { Text = L10n.Get(TextId.Add) };
-            Button editButton = new ThemeButton { Text = L10n.Get(TextId.Edit), Enabled = false };
-            Button deleteButton = new ThemeButton { Text = L10n.Get(TextId.Delete), Enabled = false };
+            Button addButton = CreateSubtaskAction(TextId.Add, ActionGlyph.Plus, compact, editorToolTip);
+            Button editButton = CreateSubtaskAction(TextId.Edit, ActionGlyph.Pencil, compact, editorToolTip);
+            Button deleteButton = CreateSubtaskAction(TextId.Delete, ActionGlyph.Cross, compact, editorToolTip);
+            editButton.Enabled = deleteButton.Enabled = false;
             Button[] buttons = { addButton, editButton, deleteButton };
             for (int i = 0; i < buttons.Length; i++)
             {
@@ -325,6 +373,18 @@ namespace Taskinator
             return panel;
         }
 
+        private static Button CreateSubtaskAction(TextId action, ActionGlyph glyph, bool compact, ToolTip editorToolTip)
+        {
+            string caption = L10n.Get(action);
+            if (!compact)
+            {
+                return new ThemeButton { Text = caption };
+            }
+            var button = new ActionButton(glyph) { AccessibleName = caption };
+            editorToolTip.SetToolTip(button, caption);
+            return button;
+        }
+
         // Opens the subtask editor to add a subtask or update an existing one.
         private void EditSubtask(int index)
         {
@@ -333,7 +393,7 @@ namespace Taskinator
             using (TextPromptForm dialog = new TextPromptForm(
                 L10n.Get(isNew ? TextId.Add : TextId.EditSubtask), previous))
             {
-                if (dialog.ShowDialog(this) != DialogResult.OK)
+                if (dialog.ShowDialog(EditorOwner) != DialogResult.OK)
                 {
                     return;
                 }
@@ -354,11 +414,24 @@ namespace Taskinator
         // Validates the task fields and reminder schedule before accepting the changes.
         private void OkButton_Click(object sender, EventArgs e)
         {
+            if (!TryAccept())
+            {
+                DialogResult = DialogResult.None;
+            }
+        }
+
+        private Form EditorOwner
+        {
+            get { return TopLevel || Parent == null ? this : Parent.FindForm(); }
+        }
+
+        internal bool TryAccept()
+        {
             if (TaskTitle.Length == 0)
             {
-                MessageBox.Show(this, L10n.Get(TextId.TaskTitleRequired), "Taskinator", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                DialogResult = DialogResult.None;
-                return;
+                MessageBox.Show(EditorOwner, L10n.Get(TextId.TaskTitleRequired), Program.AppName, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                FocusTitle();
+                return false;
             }
 
             DateTime? utc;
@@ -366,13 +439,13 @@ namespace Taskinator
             string error = reminderEditor.ReadSchedule(out utc, out advanceMinutes);
             if (error != null)
             {
-                MessageBox.Show(this, error, L10n.Get(TextId.Reminder), MessageBoxButtons.OK, MessageBoxIcon.Information);
-                DialogResult = DialogResult.None;
-                return;
+                MessageBox.Show(EditorOwner, error, L10n.Get(TextId.Reminder), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return false;
             }
 
             ReminderUtc = utc;
             ReminderAdvanceMinutes = advanceMinutes;
+            return true;
         }
 
         // Draws a title-color choice with its palette swatch.
