@@ -146,10 +146,63 @@ namespace Taskinator
         // Replaces the current selection with a single row.
         internal void SelectOnly(int index)
         {
-            ClearSelected();
-            if (index >= 0)
+            updatingSelection = true;
+            try
             {
-                SelectedIndex = index;
+                ClearSelected();
+                if (index >= 0)
+                {
+                    SelectedIndex = index;
+                }
+            }
+            finally
+            {
+                updatingSelection = false;
+            }
+            OnSelectedIndexChanged(EventArgs.Empty);
+        }
+
+        internal void SetSubtaskRows(int taskIndex, TodoItem task, bool expanded)
+        {
+            int top = TopIndex;
+            int count = task.Subtasks.Count;
+            bool selectedChildRemoved = !expanded && SelectedIndices.Cast<int>().Any(
+                index => index > taskIndex && index <= taskIndex + count);
+            bool selectParent = selectedChildRemoved && SelectedIndices.Count == 1;
+            updatingSelection = true;
+            BeginUpdate();
+            try
+            {
+                for (int i = 0; i < count; i++)
+                {
+                    if (expanded)
+                    {
+                        Items.Insert(taskIndex + 1 + i, new SubtaskRow(task, task.Subtasks[i]));
+                    }
+                    else
+                    {
+                        Items.RemoveAt(taskIndex + 1);
+                    }
+                }
+                if (selectParent)
+                {
+                    SetSelected(taskIndex, true);
+                }
+                if (top > taskIndex)
+                {
+                    top = expanded ? top + count : Math.Max(taskIndex, top - count);
+                }
+                TopIndex = Math.Min(top, Items.Count - 1);
+            }
+            finally
+            {
+                updatingSelection = false;
+                EndUpdate();
+            }
+            Invalidate(GetItemRectangle(taskIndex));
+            if (selectedChildRemoved)
+            {
+                OnSelectedIndexChanged(EventArgs.Empty);
             }
         }
 

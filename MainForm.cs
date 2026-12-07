@@ -18,9 +18,6 @@ namespace Taskinator
         private const int TaskDetailsMinimumWidth = 215;
         private const int TaskListMinimumWidth = 240;
         private const int ReminderDisplayMilliseconds = 10000;
-        private const uint InvalidateRegion = 0x0001; // RDW_INVALIDATE
-        private const uint IncludeChildren = 0x0080; // RDW_ALLCHILDREN
-        private const uint UpdateNow = 0x0100; // RDW_UPDATENOW
 
         private readonly Storage storage;
         private readonly Icon applicationIcon;
@@ -30,6 +27,7 @@ namespace Taskinator
         private readonly ContextMenuStrip listMoveMenu = new ContextMenuStrip();
         private readonly ContextMenuStrip taskMoveMenu = new ContextMenuStrip();
         private readonly Timer reminderTimer = new Timer();
+        private readonly Timer detailsPreferencesTimer = new Timer { Interval = 350 };
         private readonly Stopwatch lastReminder = new Stopwatch();
         private readonly Dictionary<Button, TextId> actionText = new Dictionary<Button, TextId>();
         private readonly Dictionary<TextId, Action> shortcutCommands = new Dictionary<TextId, Action>();
@@ -74,9 +72,18 @@ namespace Taskinator
         private TableLayoutPanel listActions;
         private FlowLayoutPanel taskButtonsPanel;
 
-        // Requests a Win32 window redraw with the supplied flags.
-        [DllImport("user32.dll", ExactSpelling = true)]
-        private static extern bool RedrawWindow(IntPtr window, IntPtr rect, IntPtr region, uint flags);
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                CreateParams parameters = base.CreateParams;
+                if (inSizeMove)
+                {
+                    parameters.ExStyle |= ThemeStyle.CompositedWindowStyle;
+                }
+                return parameters;
+            }
+        }
 
         // Opens the standard Windows About dialog.
         [DllImport("shell32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
@@ -276,6 +283,11 @@ namespace Taskinator
             };
             detailsSplitter.SplitterMoved += TaskDetailsSplitter_Moved;
             detailsSplitter.Paint += PaintTaskDetailsSplitter;
+            detailsPreferencesTimer.Tick += delegate
+            {
+                detailsPreferencesTimer.Stop();
+                SaveData();
+            };
             taskDetailsButton.Checked = store.ShowTaskDetails;
             taskDetailsPanel.Dock = DockStyle.Fill;
             detailsColumn.Controls.Add(taskDetailsPanel);
@@ -637,11 +649,14 @@ namespace Taskinator
                 listActionsBounds = listActions.Bounds;
                 taskActionsBounds = taskButtonsPanel.Bounds;
                 inSizeMove = true;
+                // Use the shared buffer for the outer window resize. Native splitters and
+                // scrollbars need to draw their live feedback directly during client-area drags.
+                UpdateStyles();
             }
             base.OnResizeBegin(e);
         }
 
-        // Updates the action strips during interactive resizing.
+        // Queues the moved action strips for the same paint pass as the rest of the window.
         protected override void OnResize(EventArgs e)
         {
             base.OnResize(e);
@@ -649,27 +664,28 @@ namespace Taskinator
             {
                 UpdateActionStrip(listActions, ref listActionsBounds);
                 UpdateActionStrip(taskButtonsPanel, ref taskActionsBounds);
-                // Present both panes after layout while Windows XP is resizing the frame.
-                RedrawWindow(mainSplit.Panel1.Handle, IntPtr.Zero, IntPtr.Zero, IncludeChildren | UpdateNow);
-                RedrawWindow(mainSplit.Panel2.Handle, IntPtr.Zero, IntPtr.Zero, IncludeChildren | UpdateNow);
             }
         }
 
         // Stops tracking toolbar positions when interactive resizing ends.
         protected override void OnResizeEnd(EventArgs e)
         {
-            inSizeMove = false;
+            if (inSizeMove)
+            {
+                inSizeMove = false;
+                UpdateStyles();
+                Invalidate(true);
+            }
             base.OnResizeEnd(e);
         }
 
-        // Repaints an action strip when its bounds change during resizing.
+        // Invalidates the moved strip and its buttons without starting a separate paint pass.
         private static void UpdateActionStrip(Control strip, ref Rectangle previousBounds)
         {
             if (strip.Bounds != previousBounds)
             {
                 previousBounds = strip.Bounds;
-                // Preserve copied button pixels until their replacements are painted at the new location.
-                RedrawWindow(strip.Handle, IntPtr.Zero, IntPtr.Zero, InvalidateRegion | IncludeChildren | UpdateNow);
+                strip.Invalidate(true);
             }
         }
 
@@ -807,26 +823,16 @@ namespace Taskinator
         private void TasksListBox_SubtasksToggled(TodoItem task)
         {
             int row = tasksListBox.Items.IndexOf(task);
-            int top = tasksListBox.TopIndex;
-            TodoItem[] selected = tasksListBox.SelectedTasks();
-            if (tasksWithExpandedSubtasks.Remove(task.Id))
+            if (row < 0)
             {
-                if (top > row)
-                {
-                    top = Math.Max(row, top - task.Subtasks.Count);
-                }
+                return;
             }
-            else
+            bool expanded = tasksWithExpandedSubtasks.Add(task.Id);
+            if (!expanded)
             {
-                tasksWithExpandedSubtasks.Add(task.Id);
-                if (top > row)
-                {
-                    top += task.Subtasks.Count;
-                }
+                tasksWithExpandedSubtasks.Remove(task.Id);
             }
-
-            LoadTasks();
-            RestoreTaskSelection(selected, top);
+            tasksListBox.SetSubtaskRows(row, task, expanded);
         }
 
         // Expands or collapses the completed section in the current view.
@@ -871,6 +877,10 @@ namespace Taskinator
             {
                 taskDetailsPanel.EndEdit();
             }
+            if (!store.ShowTaskDetails)
+            {
+                return;
+            }
             TodoItem task = subtask != null ? subtask.Parent : selected.Length == 1 ? selected[0] : null;
             TodoList list = task == null ? null : CurrentList ?? store.Lists.Find(source => source.Items.Contains(task));
             taskDetailsPanel.ShowSelection(task, list, subtask == null ? null : subtask.Subtask, store.Tags, selected.Length);
@@ -891,7 +901,11 @@ namespace Taskinator
             detailsSplitter.Visible = visible;
             taskDetailsButton.Checked = visible;
             SetTaskDetailsButtonCaption();
-            SaveData();
+            if (visible)
+            {
+                UpdateTaskDetails(tasksListBox.SelectedTasks(), tasksListBox.SelectedSubtask);
+            }
+            ScheduleDetailsPreferencesSave();
         }
 
         private void ApplyTaskDetailsWidth()
@@ -908,8 +922,14 @@ namespace Taskinator
             if (detailsColumn.Width != store.TaskDetailsWidth)
             {
                 store.TaskDetailsWidth = detailsColumn.Width;
-                SaveData();
+                ScheduleDetailsPreferencesSave();
             }
+        }
+
+        private void ScheduleDetailsPreferencesSave()
+        {
+            detailsPreferencesTimer.Stop();
+            detailsPreferencesTimer.Start();
         }
 
         private void PaintTaskDetailsSplitter(object sender, PaintEventArgs e)
@@ -1878,6 +1898,7 @@ namespace Taskinator
             try
             {
                 storage.Save(value);
+                detailsPreferencesTimer.Stop();
                 return true;
             }
             catch (Exception exception)
@@ -1920,6 +1941,7 @@ namespace Taskinator
             {
                 resourcesDisposed = true;
                 reminderTimer.Dispose();
+                detailsPreferencesTimer.Dispose();
                 trayIcon.Dispose();
                 trayMenu.Dispose();
                 if (trayOpenImage != null)

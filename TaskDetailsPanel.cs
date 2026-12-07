@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Windows.Forms;
 
 namespace Taskinator
@@ -10,6 +11,7 @@ namespace Taskinator
     internal sealed class TaskDetailsPanel : Panel
     {
         private const int CharPositionMessage = 0x00D6; // EM_POSFROMCHAR
+        private const int SetRedrawMessage = 0x000B; // WM_SETREDRAW
         private const int SetParagraphFormatMessage = 0x0400 + 71; // EM_SETPARAFORMAT
         private const int SpaceAfterMask = 0x00000080; // PFM_SPACEAFTER
         private const int DetailSpacingTwips = 60; // Four pixels at 96 DPI.
@@ -19,6 +21,9 @@ namespace Taskinator
 
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
         private static extern IntPtr SendMessage(IntPtr window, int message, ref Point position, IntPtr index);
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr value, IntPtr unused);
 
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
         private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr unused, ref ParagraphFormat format);
@@ -32,12 +37,23 @@ namespace Taskinator
             [FieldOffset(160)] internal int SpaceAfter;
         }
 
+        private struct TextStyle
+        {
+            internal int Start;
+            internal int Length;
+            internal Font Font;
+            internal Color Foreground;
+            internal Color Background;
+        }
+
         private readonly Label heading;
         private readonly DetailsTextBox details;
         private readonly Panel detailsHost;
         private readonly Panel body;
         private readonly Panel iconColumn;
         private readonly List<KeyValuePair<int, Image>> detailIcons = new List<KeyValuePair<int, Image>>();
+        private readonly StringBuilder previewText = new StringBuilder();
+        private readonly List<TextStyle> previewStyles = new List<TextStyle>();
         private readonly ActionButton closeButton;
         private readonly ActionButton editButton;
         private readonly ThemeButton saveButton;
@@ -52,9 +68,14 @@ namespace Taskinator
         private readonly Font titleFont;
         private readonly Font labelFont;
         private TodoItem selectedTask;
+        private TodoList selectedList;
         private TodoSubtask selectedSubtask;
+        private int selectedCount;
         private IEnumerable<TodoTag> availableTags;
         private TaskEditorForm taskEditor;
+        private bool previewDirty;
+        private bool refreshQueued;
+        private bool renderingPreview;
 
         internal event EventHandler CloseRequested;
         internal event Action<TodoItem, TaskEditorForm> SaveTaskRequested;
@@ -97,15 +118,17 @@ namespace Taskinator
                 ReadOnly = true,
                 ScrollBars = RichTextBoxScrollBars.Vertical
             };
-            iconColumn = new Panel { Dock = DockStyle.Left, Width = 22 };
+            iconColumn = new DetailsIconColumn { Dock = DockStyle.Left, Width = 22 };
             iconColumn.Paint += PaintDetailIcons;
-            details.VScroll += delegate { iconColumn.Invalidate(); };
-            details.ContentsResized += delegate { iconColumn.Invalidate(); };
-            details.SizeChanged += delegate { iconColumn.Invalidate(); };
-            details.SelectionChanged += delegate { iconColumn.Invalidate(); };
+            details.ViewportScrolled += RefreshScrolledDetails;
+            details.ContentsResized += InvalidateDetailIcons;
+            details.SizeChanged += InvalidateDetailIcons;
+            details.SelectionChanged += InvalidateDetailIcons;
             detailsHost = new Panel { Dock = DockStyle.Fill };
             detailsHost.Controls.Add(details);
             detailsHost.Controls.Add(iconColumn);
+            detailsHost.HandleCreated += delegate { QueuePreviewRefresh(); };
+            detailsHost.VisibleChanged += delegate { QueuePreviewRefresh(); };
 
             body = new Panel
             {
@@ -177,13 +200,41 @@ namespace Taskinator
         internal void ShowSelection(TodoItem task, TodoList list, TodoSubtask subtask, IEnumerable<TodoTag> tags, int selectedCount)
         {
             selectedTask = task;
+            selectedList = list;
             selectedSubtask = subtask;
+            this.selectedCount = selectedCount;
             availableTags = tags;
             editButton.Enabled = task != null && EditingTask == null;
             SetEditCaption();
+            previewDirty = true;
+            QueuePreviewRefresh();
+        }
+
+        private void QueuePreviewRefresh()
+        {
+            if (!previewDirty || refreshQueued || !detailsHost.Visible || !IsHandleCreated || Disposing)
+            {
+                return;
+            }
+            refreshQueued = true;
+            BeginInvoke((MethodInvoker)RefreshPreview);
+        }
+
+        private void RefreshPreview()
+        {
+            refreshQueued = false;
+            if (!previewDirty || !detailsHost.Visible || Disposing)
+            {
+                return;
+            }
+            previewDirty = false;
+            previewText.Clear();
+            previewStyles.Clear();
             detailIcons.Clear();
             details.ClearTagSwatches();
-            details.Clear();
+            TodoItem task = selectedTask;
+            TodoList list = selectedList;
+            TodoSubtask subtask = selectedSubtask;
             if (task == null)
             {
                 Write(selectedCount > 1
@@ -205,7 +256,7 @@ namespace Taskinator
 
                 if (subtask == null)
                 {
-                    WriteTags(tags.Where(tag => task.TagIds.Contains(tag.Id)).ToArray());
+                    WriteTags(availableTags.Where(tag => task.TagIds.Contains(tag.Id)).ToArray());
                     WriteField(TextId.Reminder, task.ReminderUtc.HasValue
                         ? ReminderSchedule.FormatLocalTime(task.ReminderUtc.Value) : null, "052.png");
                     if (task.ReminderUtc.HasValue && task.ReminderAdvanceMinutes > 0)
@@ -231,12 +282,49 @@ namespace Taskinator
                         Write("\n• " + child.Title, details.Font);
                     }
                 }
-                ApplyDetailSpacing();
             }
-            details.Select(0, 0);
-            details.ScrollToCaret();
-            details.Invalidate();
-            iconColumn.Invalidate();
+            RenderPreview(task != null);
+        }
+
+        private void RenderPreview(bool spaceParagraphs)
+        {
+            IntPtr handle = details.Handle;
+            renderingPreview = true;
+            SendMessage(handle, SetRedrawMessage, IntPtr.Zero, IntPtr.Zero);
+            try
+            {
+                details.Text = previewText.ToString();
+                details.SelectAll();
+                details.SelectionFont = details.Font;
+                details.SelectionColor = details.ForeColor;
+                details.SelectionBackColor = details.BackColor;
+                if (spaceParagraphs)
+                {
+                    ApplyDetailSpacing();
+                }
+                foreach (TextStyle style in previewStyles)
+                {
+                    details.Select(style.Start, style.Length);
+                    if (style.Font != null)
+                    {
+                        details.SelectionFont = style.Font;
+                    }
+                    if (!style.Foreground.IsEmpty)
+                    {
+                        details.SelectionColor = style.Foreground;
+                        details.SelectionBackColor = style.Background;
+                    }
+                }
+                details.Select(0, 0);
+                details.ScrollToCaret();
+            }
+            finally
+            {
+                SendMessage(handle, SetRedrawMessage, new IntPtr(1), IntPtr.Zero);
+                renderingPreview = false;
+                details.Invalidate();
+                iconColumn.Invalidate();
+            }
         }
 
         private void ApplyDetailSpacing()
@@ -247,7 +335,6 @@ namespace Taskinator
                 Mask = SpaceAfterMask,
                 SpaceAfter = DetailSpacingTwips
             };
-            details.SelectAll();
             SendMessage(details.Handle, SetParagraphFormatMessage, IntPtr.Zero, ref format);
         }
 
@@ -366,25 +453,47 @@ namespace Taskinator
 
                 TodoTag tag = tags[i];
                 Color color = TagPalette.Colors[TagPalette.ValidIndex(tag.ColorIndex)];
-                details.MarkTagSwatch(tag.ColorIndex);
+                details.MarkTagSwatch(previewText.Length, tag.ColorIndex);
                 Write(TagSwatchSpace, details.Font);
 
                 if (!SystemInformation.HighContrast)
                 {
                     Color background = TagPalette.GetTextBackground(color, details.BackColor, true);
-                    details.SelectionColor = color;
-                    details.SelectionBackColor = background.IsEmpty ? details.BackColor : background;
+                    Write(tag.ToString(), details.Font, color, background.IsEmpty ? details.BackColor : background);
                 }
-                Write(tag.ToString(), details.Font);
-                details.SelectionColor = details.ForeColor;
-                details.SelectionBackColor = details.BackColor;
+                else
+                {
+                    Write(tag.ToString(), details.Font);
+                }
             }
             Write("\n", details.Font);
         }
 
         private void AddDetailIcon(string iconKey)
         {
-            detailIcons.Add(new KeyValuePair<int, Image>(details.SelectionStart, ListIconCatalog.GetImage(iconKey)));
+            detailIcons.Add(new KeyValuePair<int, Image>(previewText.Length, ListIconCatalog.GetImage(iconKey)));
+        }
+
+        private void InvalidateDetailIcons(object sender, EventArgs e)
+        {
+            if (!renderingPreview)
+            {
+                iconColumn.Invalidate();
+            }
+        }
+
+        private void RefreshScrolledDetails(object sender, EventArgs e)
+        {
+            if (renderingPreview || !detailsHost.Visible)
+            {
+                return;
+            }
+
+            details.Invalidate();
+            iconColumn.Invalidate();
+            // Present the native text, inline swatches, and icon gutter before the next scroll message.
+            details.Update();
+            iconColumn.Update();
         }
 
         private void PaintDetailIcons(object sender, PaintEventArgs e)
@@ -416,10 +525,24 @@ namespace Taskinator
             return String.IsNullOrWhiteSpace(value) ? "—" : value;
         }
 
-        private void Write(string text, Font font)
+        private void Write(string text, Font font, Color foreground = default(Color), Color background = default(Color))
         {
-            details.SelectionFont = font;
-            details.SelectedText = text;
+            if (text.IndexOf('\r') >= 0)
+            {
+                text = text.Replace("\r\n", "\n").Replace('\r', '\n');
+            }
+            if (font != details.Font || !foreground.IsEmpty)
+            {
+                previewStyles.Add(new TextStyle
+                {
+                    Start = previewText.Length,
+                    Length = text.Length,
+                    Font = font != details.Font ? font : null,
+                    Foreground = foreground,
+                    Background = background
+                });
+            }
+            previewText.Append(text);
         }
 
         protected override void Dispose(bool disposing)
@@ -432,22 +555,39 @@ namespace Taskinator
             }
         }
 
+        private sealed class DetailsIconColumn : Panel
+        {
+            internal DetailsIconColumn()
+            {
+                DoubleBuffered = true;
+            }
+        }
+
         private sealed class DetailsTextBox : RichTextBox
         {
             private const int PaintMessage = 0x000F;
+            private const int ScrollMessage = 0x00B5; // EM_SCROLL
+            private const int LineScrollMessage = 0x00B6; // EM_LINESCROLL
+            private const int ScrollCaretMessage = 0x00B7; // EM_SCROLLCARET
+            private const int VerticalScrollMessage = 0x0115; // WM_VSCROLL
+            private const int MouseWheelMessage = 0x020A; // WM_MOUSEWHEEL
+            private const int SetScrollPositionMessage = 0x0400 + 222; // EM_SETSCROLLPOS
             private const int PrintMessage = 0x0317;
             private const int PrintClientMessage = 0x0318;
             private const int PrintClient = 0x0004;
             private readonly List<KeyValuePair<int, int>> tagSwatches = new List<KeyValuePair<int, int>>();
+            private int messageDepth;
+            private bool scrollPending;
+            internal event EventHandler ViewportScrolled;
 
             internal void ClearTagSwatches()
             {
                 tagSwatches.Clear();
             }
 
-            internal void MarkTagSwatch(int colorIndex)
+            internal void MarkTagSwatch(int characterIndex, int colorIndex)
             {
-                tagSwatches.Add(new KeyValuePair<int, int>(SelectionStart, colorIndex));
+                tagSwatches.Add(new KeyValuePair<int, int>(characterIndex, colorIndex));
             }
 
             internal Point GetCharacterPosition(int characterIndex)
@@ -460,16 +600,42 @@ namespace Taskinator
 
             protected override void OnVScroll(EventArgs e)
             {
+                scrollPending = true;
                 base.OnVScroll(e);
-                if (tagSwatches.Count != 0)
-                {
-                    Invalidate();
-                }
             }
 
             protected override void WndProc(ref Message message)
             {
-                base.WndProc(ref message);
+                bool scrollbarStep = message.Msg == VerticalScrollMessage;
+                messageDepth++;
+                try
+                {
+                    base.WndProc(ref message);
+                    scrollPending |= scrollbarStep || message.Msg == MouseWheelMessage ||
+                        message.Msg == ScrollMessage || message.Msg == LineScrollMessage ||
+                        message.Msg == ScrollCaretMessage || message.Msg == SetScrollPositionMessage;
+                    PaintSwatchesAfterNative(ref message);
+                }
+                finally
+                {
+                    messageDepth--;
+                }
+
+                // The scrollbar keeps the outer mouse message open while it sends each step of the drag.
+                // A completed WM_VSCROLL can be painted immediately, even inside that loop.
+                if (scrollPending && (messageDepth == 0 || scrollbarStep))
+                {
+                    scrollPending = false;
+                    EventHandler handler = ViewportScrolled;
+                    if (handler != null)
+                    {
+                        handler(this, EventArgs.Empty);
+                    }
+                }
+            }
+
+            private void PaintSwatchesAfterNative(ref Message message)
+            {
                 if (tagSwatches.Count == 0)
                 {
                     return;
