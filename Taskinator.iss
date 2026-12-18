@@ -6,9 +6,9 @@ AppId=Taskinator
 AppName=Taskinator
 AppPublisher=Nordy
 AppPublisherURL=https://davincis23.xyz
-AppVersion=1.0
-VersionInfoVersion=1.0
-VersionInfoTextVersion=1.0
+AppVersion=1.2
+VersionInfoVersion=1.2.0.0
+VersionInfoTextVersion=1.2
 VersionInfoDescription=Taskinator
 DefaultDirName={pf}\Taskinator
 DefaultGroupName=Taskinator
@@ -43,6 +43,7 @@ Name: "{app}\sounds\.imported"; Permissions: users-modify
 
 [Files]
 Source: "Taskinator\Taskinator.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "Taskinator\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "Taskinator\help\ru\Taskinator.chm"; DestDir: "{app}\help\ru"; Flags: ignoreversion
 Source: "Taskinator\help\en\Taskinator.chm"; DestDir: "{app}\help\en"; Flags: ignoreversion
 Source: "Taskinator\help\uk\Taskinator.chm"; DestDir: "{app}\help\uk"; Flags: ignoreversion

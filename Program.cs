@@ -1,13 +1,21 @@
 using System;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
+
+[assembly: AssemblyTitle(Taskinator.Program.AppName)]
+[assembly: AssemblyProduct(Taskinator.Program.AppName)]
+[assembly: AssemblyVersion(Taskinator.Program.AppVersion + ".0.0")]
+[assembly: AssemblyFileVersion(Taskinator.Program.AppVersion + ".0.0")]
+[assembly: AssemblyInformationalVersion(Taskinator.Program.AppVersion)]
 
 namespace Taskinator
 {
     internal static class Program
     {
         internal const string AppName = "Taskinator";
+        internal const string AppVersion = "1.2";
         private const string InstanceMutexName = @"Local\Taskinator.{065353B4-79A4-45A4-B6B9-2D11F59B2503}";
         internal static readonly int ShowWindowMessage = RegisterWindowMessage("Taskinator.ShowWindow.{065353B4-79A4-45A4-B6B9-2D11F59B2503}");
 

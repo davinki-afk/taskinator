@@ -1128,7 +1128,7 @@ namespace Taskinator
         private void ShowAbout()
         {
             // Windows XP requires a writable buffer when the caption and heading are separated by #.
-            StringBuilder title = new StringBuilder(L10n.Get(TextId.About) + "#" + L10n.Get(TextId.AboutTitle));
+            StringBuilder title = new StringBuilder(L10n.Get(TextId.About) + "#" + L10n.Get(TextId.AboutTitle) + " (" + Program.AppVersion + ")");
             ShellAboutW(Handle, title, L10n.Get(TextId.AboutCredits), applicationIcon.Handle);
         }
 
