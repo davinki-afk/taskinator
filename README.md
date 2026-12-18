@@ -40,8 +40,10 @@ The main application uses standard .NET Framework assemblies and builds without 
 
 Office dialog and action buttons cache their backgrounds by state for the current theme and button size. For disabled buttons, the cache also includes the dimmed icon. Text, enabled icons, and keyboard focus cues are drawn on each repaint.
 
-## Icon and logo credits
+## Credits
 
+- Author: Nordy.
+- Developed with the assistance of GPT-6.2 Sol.
 - Icons by [Yusuke Kamiyamane](https://p.yusukekamiyamane.com/index.html.en).
 - Taskinator logo by [Daniel Myslivets](https://myslivets.com/).
 
