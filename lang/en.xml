@@ -183,4 +183,17 @@
   <text key="SoundFolderContainsLinks">The selected folder contains a file or folder link.</text>
   <text key="SoundImportFailed">Could not import the sound folder.</text>
   <text key="SoundDeleteFailed">Could not delete the sound folder.</text>
+  <text key="TaskDetails">Task details</text>
+  <text key="TaskDetailsEmpty">Select a task or subtask.</text>
+  <text key="TaskDetailsMultiple">Tasks selected: {0}</text>
+  <text key="TaskDetailsList">List</text>
+  <text key="TaskDetailsStatus">Status</text>
+  <text key="TaskDetailsComplete">Completed</text>
+  <text key="TaskDetailsIncomplete">Incomplete</text>
+  <text key="CloseTaskDetails">Close task details</text>
+  <text key="ShowTaskDetails">Show task details</text>
+  <text key="SaveTaskDetails">Save</text>
+  <text key="TaskListRows">Lines in the task list</text>
+  <text key="TaskListSubtaskProgress">Subtask progress</text>
+  <text key="TaskListSource">List name</text>
 </language>

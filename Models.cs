@@ -9,6 +9,8 @@ namespace Taskinator
     [Serializable]
     public class TodoStore
     {
+        internal const int DefaultTaskDetailsWidth = 275;
+
         // Creates an empty store with the default application settings.
         public TodoStore()
         {
@@ -18,6 +20,13 @@ namespace Taskinator
             Language = "ru";
             Theme = ThemeStyle.DefaultKey;
             CountOnlyIncompleteTasks = true;
+            ShowTaskDetails = true;
+            TaskDetailsWidth = DefaultTaskDetailsWidth;
+            ShowTaskDescriptions = true;
+            ShowTaskSubtaskProgress = true;
+            ShowTaskTags = true;
+            ShowTaskReminders = true;
+            ShowTaskSources = true;
             StartWithWindows = true;
             ShowWindowOnStartup = true;
             SoundFolder = SoundPacks.DefaultFolder;
@@ -33,6 +42,20 @@ namespace Taskinator
         public bool CountOnlyIncompleteTasks { get; set; }
         [DefaultValue(false)]
         public bool ShowSeparateSubtaskCount { get; set; }
+        [DefaultValue(true)]
+        public bool ShowTaskDetails { get; set; }
+        [DefaultValue(DefaultTaskDetailsWidth)]
+        public int TaskDetailsWidth { get; set; }
+        [DefaultValue(true)]
+        public bool ShowTaskDescriptions { get; set; }
+        [DefaultValue(true)]
+        public bool ShowTaskSubtaskProgress { get; set; }
+        [DefaultValue(true)]
+        public bool ShowTaskTags { get; set; }
+        [DefaultValue(true)]
+        public bool ShowTaskReminders { get; set; }
+        [DefaultValue(true)]
+        public bool ShowTaskSources { get; set; }
         [DefaultValue(true)]
         public bool StartWithWindows { get; set; }
         [DefaultValue(true)]

@@ -183,4 +183,17 @@
   <text key="SoundFolderContainsLinks">Таңдалған қалтада файлға немесе қалтаға сілтеме бар.</text>
   <text key="SoundImportFailed">Дыбыс қалтасын импорттау мүмкін болмады.</text>
   <text key="SoundDeleteFailed">Дыбыс қалтасын жою мүмкін болмады.</text>
+  <text key="TaskDetails">Тапсырма туралы мәлімет</text>
+  <text key="TaskDetailsEmpty">Тапсырманы немесе ішкі тапсырманы таңдаңыз.</text>
+  <text key="TaskDetailsMultiple">Таңдалған тапсырмалар: {0}</text>
+  <text key="TaskDetailsList">Тізім</text>
+  <text key="TaskDetailsStatus">Күйі</text>
+  <text key="TaskDetailsComplete">Аяқталды</text>
+  <text key="TaskDetailsIncomplete">Аяқталмады</text>
+  <text key="CloseTaskDetails">Мәліметтер тақтасын жабу</text>
+  <text key="ShowTaskDetails">Мәліметтер тақтасын көрсету</text>
+  <text key="SaveTaskDetails">Сақтау</text>
+  <text key="TaskListRows">Тапсырмалар тізіміндегі жолдар</text>
+  <text key="TaskListSubtaskProgress">Ішкі тапсырмалардың орындалуы</text>
+  <text key="TaskListSource">Тізім атауы</text>
 </language>

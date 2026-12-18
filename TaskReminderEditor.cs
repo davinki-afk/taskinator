@@ -15,11 +15,11 @@ namespace Taskinator
         private readonly ComboBox advanceUnit;
 
         // Builds the reminder controls and populates them from the task.
-        public TaskReminderEditor(TodoItem item)
+        public TaskReminderEditor(TodoItem item, bool compact = false)
         {
             AccessibleName = L10n.Get(TextId.Reminder);
             AccessibleRole = AccessibleRole.Grouping;
-            Height = 67;
+            Height = compact ? 116 : 67;
             Controls.Add(new Label { AutoSize = true, Text = AccessibleName });
             originalUtc = item == null ? null : item.ReminderUtc;
             int minutes = originalUtc.HasValue ? item.ReminderAdvanceMinutes : 0;
@@ -39,7 +39,7 @@ namespace Taskinator
                 AccessibleName = L10n.Get(TextId.ReminderDate),
                 Format = DateTimePickerFormat.Custom,
                 CustomFormat = L10n.Culture.DateTimeFormat.ShortDatePattern,
-                Location = new Point(148, 16),
+                Location = compact ? new Point(8, 39) : new Point(148, 16),
                 Width = 92,
                 Value = local
             };
@@ -51,7 +51,7 @@ namespace Taskinator
                 Format = DateTimePickerFormat.Custom,
                 CustomFormat = "HH:mm",
                 ShowUpDown = true,
-                Location = new Point(246, 16),
+                Location = compact ? new Point(106, 39) : new Point(246, 16),
                 Width = 72,
                 Value = local
             };
@@ -60,7 +60,7 @@ namespace Taskinator
             advanceCheckBox = new CheckBox
             {
                 AutoSize = true,
-                Location = new Point(8, 43),
+                Location = new Point(8, compact ? 65 : 43),
                 Text = L10n.Get(TextId.RemindEarly),
                 Checked = minutes > 0
             };
@@ -70,7 +70,7 @@ namespace Taskinator
             advanceAmount = new NumericUpDown
             {
                 AccessibleName = L10n.Get(TextId.ReminderInterval),
-                Location = new Point(148, 40),
+                Location = compact ? new Point(8, 85) : new Point(148, 40),
                 Width = 92,
                 Minimum = 1,
                 Maximum = Int32.MaxValue / ReminderSchedule.MinutesPerUnit[unit],
@@ -82,7 +82,7 @@ namespace Taskinator
             {
                 AccessibleName = L10n.Get(TextId.ReminderUnit),
                 DropDownStyle = ComboBoxStyle.DropDownList,
-                Location = new Point(246, 40),
+                Location = compact ? new Point(106, 85) : new Point(246, 40),
                 Width = 72
             };
             advanceUnit.Items.AddRange(ReminderSchedule.GetUnitNames());

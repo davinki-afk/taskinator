@@ -183,4 +183,17 @@
   <text key="SoundFolderContainsLinks">У вибраній папці є посилання на файл або папку.</text>
   <text key="SoundImportFailed">Не вдалося імпортувати папку зі звуками.</text>
   <text key="SoundDeleteFailed">Не вдалося видалити папку зі звуками.</text>
+  <text key="TaskDetails">Відомості про завдання</text>
+  <text key="TaskDetailsEmpty">Виберіть завдання або підзавдання.</text>
+  <text key="TaskDetailsMultiple">Вибрано завдань: {0}</text>
+  <text key="TaskDetailsList">Список</text>
+  <text key="TaskDetailsStatus">Стан</text>
+  <text key="TaskDetailsComplete">Виконано</text>
+  <text key="TaskDetailsIncomplete">Не виконано</text>
+  <text key="CloseTaskDetails">Закрити панель відомостей</text>
+  <text key="ShowTaskDetails">Показати панель відомостей</text>
+  <text key="SaveTaskDetails">Зберегти</text>
+  <text key="TaskListRows">Рядки у списку завдань</text>
+  <text key="TaskListSubtaskProgress">Перебіг виконання підзавдань</text>
+  <text key="TaskListSource">Назва списку</text>
 </language>

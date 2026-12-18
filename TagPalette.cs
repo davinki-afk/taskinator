@@ -92,15 +92,23 @@ namespace Taskinator
             }
 
             Color color = Colors[index];
-            if ((useBlackBackgroundForBrightColors && (color == Color.Lime || color == Color.Yellow || color == Color.Aqua)) ||
-                (color == Color.White && 1.05 / (GetLuminance(background) + 0.05) < 4.5))
+            Color textBackground = GetTextBackground(color, background, useBlackBackgroundForBrightColors);
+            if (!textBackground.IsEmpty)
             {
-                TextRenderer.DrawText(graphics, text, font, bounds, color, Color.Black, flags);
+                TextRenderer.DrawText(graphics, text, font, bounds, color, textBackground, flags);
             }
             else
             {
                 TextRenderer.DrawText(graphics, text, font, bounds, color, flags);
             }
+        }
+
+        internal static Color GetTextBackground(Color color, Color background, bool useBlackBackgroundForBrightColors)
+        {
+            bool needsDarkBackground =
+                (useBlackBackgroundForBrightColors && (color == Color.Lime || color == Color.Yellow || color == Color.Aqua)) ||
+                (color == Color.White && 1.05 / (GetLuminance(background) + 0.05) < 4.5);
+            return needsDarkBackground ? Color.Black : Color.Empty;
         }
 
         // Calculates relative luminance from the color's linear RGB components.

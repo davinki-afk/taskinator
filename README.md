@@ -12,6 +12,8 @@ The **All tasks** and **Completed tasks** views bring together tasks from all li
 
 Open **Search** (`Ctrl+F`) to find a task by title, description, or tag, or a subtask by title or description. You can filter results by reminder date range and hide completed items. Select a result to go to the task or subtask in its list.
 
+Select a task or subtask to read its details in the right pane. Drag the divider to resize the pane, close it with **×**, and reopen it with **Task details** on the toolbar. Use the pencil in the pane to edit a task or subtask. Under **Settings → Appearance → Lines in the task list**, choose which details appear beneath task names.
+
 ## Reminders and background operation
 
 In the task editor, enable a reminder and set its date and time. **Early reminder** adds a second alert a specified number of minutes, hours, or days before the scheduled time. Taskinator shows a notification and plays a WAV file. Reminders go off for incomplete tasks while Taskinator is running, even if its window is hidden. If the scheduled time passes while Taskinator is closed, the main reminder appears the next time you start the app.

@@ -315,6 +315,31 @@ namespace Taskinator
         }
     }
 
+    internal sealed class ThemeHeaderActions : FlowLayoutPanel
+    {
+        internal ThemeHeaderActions()
+        {
+            AutoSize = true;
+            AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            Dock = DockStyle.Right;
+            Padding = new Padding(0, 2, 0, 0);
+            WrapContents = false;
+        }
+
+        protected override void OnPaintBackground(PaintEventArgs e)
+        {
+            ThemeStyle theme = ThemeStyle.Current;
+            if (theme == null)
+            {
+                base.OnPaintBackground(e);
+            }
+            else
+            {
+                ThemeStyle.PaintHeader(e.Graphics, ClientRectangle, theme);
+            }
+        }
+    }
+
     internal sealed class ThemeToolbarRenderer : ToolStripSystemRenderer, IDisposable
     {
         private ThemeStyle gradientTheme;

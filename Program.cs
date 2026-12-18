@@ -7,6 +7,7 @@ namespace Taskinator
 {
     internal static class Program
     {
+        internal const string AppName = "Taskinator";
         private const string InstanceMutexName = @"Local\Taskinator.{065353B4-79A4-45A4-B6B9-2D11F59B2503}";
         internal static readonly int ShowWindowMessage = RegisterWindowMessage("Taskinator.ShowWindow.{065353B4-79A4-45A4-B6B9-2D11F59B2503}");
 

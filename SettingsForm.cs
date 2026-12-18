@@ -12,6 +12,13 @@ namespace Taskinator
         private readonly ComboBox themeComboBox;
         private readonly ComboBox taskCountComboBox;
         private readonly ComboBox taskCountFormatComboBox;
+        private readonly bool showTaskDetails;
+        private readonly int taskDetailsWidth;
+        private readonly CheckBox taskDescriptionsCheckBox;
+        private readonly CheckBox taskSubtaskProgressCheckBox;
+        private readonly CheckBox taskTagsCheckBox;
+        private readonly CheckBox taskRemindersCheckBox;
+        private readonly CheckBox taskSourcesCheckBox;
         private readonly ComboBox soundFolderComboBox;
         private readonly CheckBox muteNonReminderSoundsCheckBox;
         private readonly CheckBox startupCheckBox;
@@ -38,6 +45,8 @@ namespace Taskinator
         {
             ThemeStyle.StyleDialog(this);
             lists = store.Lists;
+            showTaskDetails = store.ShowTaskDetails;
+            taskDetailsWidth = store.TaskDetailsWidth;
             shortcuts = KeyboardShortcuts.Load(store);
             Text = L10n.Get(TextId.Settings);
             Font = new Font("Tahoma", 8.25F);
@@ -187,6 +196,19 @@ namespace Taskinator
             taskCountFormatComboBox.SelectedIndex = store.ShowSeparateSubtaskCount ? 1 : 0;
             themePanel.Controls.Add(taskCountFormatLabel);
             themePanel.Controls.Add(taskCountFormatComboBox);
+
+            var taskRows = new GroupBox
+            {
+                Text = L10n.Get(TextId.TaskListRows),
+                Location = new Point(0, 164),
+                Size = new Size(306, 120)
+            };
+            taskDescriptionsCheckBox = AddTaskRowOption(taskRows, TextId.Description, 0, store.ShowTaskDescriptions);
+            taskSubtaskProgressCheckBox = AddTaskRowOption(taskRows, TextId.TaskListSubtaskProgress, 1, store.ShowTaskSubtaskProgress);
+            taskTagsCheckBox = AddTaskRowOption(taskRows, TextId.Tags, 2, store.ShowTaskTags);
+            taskRemindersCheckBox = AddTaskRowOption(taskRows, TextId.Reminder, 3, store.ShowTaskReminders);
+            taskSourcesCheckBox = AddTaskRowOption(taskRows, TextId.TaskListSource, 4, store.ShowTaskSources);
+            themePanel.Controls.Add(taskRows);
             Controls.Add(themePanel);
 
             Panel tagsPanel = new Panel { Location = languagePanel.Location, Size = languagePanel.Size };
@@ -301,6 +323,19 @@ namespace Taskinator
             CancelButton = cancelButton;
         }
 
+        private static CheckBox AddTaskRowOption(GroupBox group, TextId label, int row, bool isChecked)
+        {
+            var checkBox = new CheckBox
+            {
+                Text = L10n.Get(label),
+                AutoSize = true,
+                Location = new Point(10, 17 + 19 * row),
+                Checked = isChecked
+            };
+            group.Controls.Add(checkBox);
+            return checkBox;
+        }
+
         // Collects the edited settings and tasks into the store returned to the caller.
         public TodoStore GetStore()
         {
@@ -310,6 +345,13 @@ namespace Taskinator
                 Theme = ThemeStyle.GetKey(themeComboBox.SelectedIndex),
                 CountOnlyIncompleteTasks = taskCountComboBox.SelectedIndex == 1,
                 ShowSeparateSubtaskCount = taskCountFormatComboBox.SelectedIndex == 1,
+                ShowTaskDetails = showTaskDetails,
+                TaskDetailsWidth = taskDetailsWidth,
+                ShowTaskDescriptions = taskDescriptionsCheckBox.Checked,
+                ShowTaskSubtaskProgress = taskSubtaskProgressCheckBox.Checked,
+                ShowTaskTags = taskTagsCheckBox.Checked,
+                ShowTaskReminders = taskRemindersCheckBox.Checked,
+                ShowTaskSources = taskSourcesCheckBox.Checked,
                 StartWithWindows = startupCheckBox.Checked,
                 ShowWindowOnStartup = showWindowOnStartupCheckBox.Checked,
                 SoundFolder = (string)soundFolderComboBox.SelectedItem,

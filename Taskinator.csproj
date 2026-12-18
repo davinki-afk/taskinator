@@ -64,6 +64,7 @@
     <Compile Include="TagEditorForm.cs" />
     <Compile Include="TagPalette.cs" />
     <Compile Include="TaskEditorForm.cs" />
+    <Compile Include="TaskDetailsPanel.cs" />
     <Compile Include="TaskListBox.cs" />
     <Compile Include="TaskReminderEditor.cs" />
     <Compile Include="TaskSearchForm.cs" />
