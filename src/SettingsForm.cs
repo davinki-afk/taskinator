@@ -10,10 +10,13 @@ namespace Taskinator
     {
         private readonly ComboBox languageComboBox;
         private readonly ComboBox themeComboBox;
+        private readonly ComboBox toolbarDisplayComboBox;
         private readonly ComboBox taskCountComboBox;
         private readonly ComboBox taskCountFormatComboBox;
         private readonly bool showTaskDetails;
         private readonly int taskDetailsWidth;
+        private readonly string toolbarDock;
+        private readonly int toolbarOffset;
         private readonly CheckBox taskDescriptionsCheckBox;
         private readonly CheckBox taskSubtaskProgressCheckBox;
         private readonly CheckBox taskTagsCheckBox;
@@ -47,6 +50,8 @@ namespace Taskinator
             lists = store.Lists;
             showTaskDetails = store.ShowTaskDetails;
             taskDetailsWidth = store.TaskDetailsWidth;
+            toolbarDock = store.ToolbarDock;
+            toolbarOffset = store.ToolbarOffset;
             shortcuts = KeyboardShortcuts.Load(store);
             Text = L10n.Get(TextId.Settings);
             Font = new Font("Tahoma", 8.25F);
@@ -151,7 +156,7 @@ namespace Taskinator
             {
                 AccessibleName = themeLabel.Text,
                 DropDownStyle = ComboBoxStyle.DropDownList,
-                Location = new Point(0, 25),
+                Location = new Point(0, 20),
                 Width = 260
             };
             themeComboBox.Items.AddRange(ThemeStyle.GetNames());
@@ -159,17 +164,41 @@ namespace Taskinator
             themePanel.Controls.Add(themeLabel);
             themePanel.Controls.Add(themeComboBox);
 
+            Label toolbarDisplayLabel = new Label
+            {
+                Text = L10n.Get(TextId.ToolbarDisplay),
+                Location = new Point(0, 45),
+                AutoSize = true
+            };
+            toolbarDisplayComboBox = new ComboBox
+            {
+                AccessibleName = toolbarDisplayLabel.Text,
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                Location = new Point(0, 60),
+                Width = 260
+            };
+            toolbarDisplayComboBox.Items.AddRange(new[]
+            {
+                L10n.Get(TextId.ToolbarAutomatic),
+                L10n.Get(TextId.ToolbarIconsOnly),
+                L10n.Get(TextId.ToolbarIconsAndText)
+            });
+            toolbarDisplayComboBox.SelectedIndex = Enum.IsDefined(typeof(ToolbarDisplayMode), store.ToolbarDisplay)
+                ? (int)store.ToolbarDisplay : (int)ToolbarDisplayMode.Automatic;
+            themePanel.Controls.Add(toolbarDisplayLabel);
+            themePanel.Controls.Add(toolbarDisplayComboBox);
+
             Label taskCountLabel = new Label
             {
                 Text = L10n.Get(TextId.TaskCount),
-                Location = new Point(0, 60),
+                Location = new Point(0, 85),
                 AutoSize = true
             };
             taskCountComboBox = new ComboBox
             {
                 AccessibleName = taskCountLabel.Text,
                 DropDownStyle = ComboBoxStyle.DropDownList,
-                Location = new Point(0, 80),
+                Location = new Point(0, 100),
                 Width = 260
             };
             taskCountComboBox.Items.Add(L10n.Get(TextId.CountAllTasks));
@@ -181,14 +210,14 @@ namespace Taskinator
             Label taskCountFormatLabel = new Label
             {
                 Text = L10n.Get(TextId.TaskCountFormat),
-                Location = new Point(0, 115),
+                Location = new Point(0, 125),
                 AutoSize = true
             };
             taskCountFormatComboBox = new ComboBox
             {
                 AccessibleName = taskCountFormatLabel.Text,
                 DropDownStyle = ComboBoxStyle.DropDownList,
-                Location = new Point(0, 135),
+                Location = new Point(0, 140),
                 Width = 260
             };
             taskCountFormatComboBox.Items.Add(L10n.Get(TextId.TaskCountCombined));
@@ -347,6 +376,9 @@ namespace Taskinator
                 ShowSeparateSubtaskCount = taskCountFormatComboBox.SelectedIndex == 1,
                 ShowTaskDetails = showTaskDetails,
                 TaskDetailsWidth = taskDetailsWidth,
+                ToolbarDock = toolbarDock,
+                ToolbarOffset = toolbarOffset,
+                ToolbarDisplay = (ToolbarDisplayMode)toolbarDisplayComboBox.SelectedIndex,
                 ShowTaskDescriptions = taskDescriptionsCheckBox.Checked,
                 ShowTaskSubtaskProgress = taskSubtaskProgressCheckBox.Checked,
                 ShowTaskTags = taskTagsCheckBox.Checked,

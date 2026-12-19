@@ -3,6 +3,20 @@ using System.Windows.Forms;
 
 namespace Taskinator
 {
+    // Opens the choices when there is no available primary command for the active pane.
+    internal sealed class ContextActionSplitButton : ToolStripSplitButton
+    {
+        protected override void OnButtonClick(System.EventArgs e)
+        {
+            if (DefaultItem == null)
+            {
+                ShowDropDown();
+                return;
+            }
+            base.OnButtonClick(e);
+        }
+    }
+
     internal enum ActionGlyph
     {
         Plus,
@@ -20,21 +34,23 @@ namespace Taskinator
             Size = new Size(32, 26);
             UseVisualStyleBackColor = true;
             ImageAlign = ContentAlignment.MiddleCenter;
+            Image = GetGlyphImage(glyph);
+        }
 
+        internal static Image GetGlyphImage(ActionGlyph glyph)
+        {
             switch (glyph)
             {
                 case ActionGlyph.Plus:
-                    Image = ListIconCatalog.GetImage("103.png");
-                    break;
+                    return ListIconCatalog.GetImage("103.png");
                 case ActionGlyph.Pencil:
-                    Image = ListIconCatalog.GetImage("018.png");
-                    break;
+                    return ListIconCatalog.GetImage("018.png");
                 case ActionGlyph.Cross:
-                    Image = ListIconCatalog.GetImage("101.png");
-                    break;
+                    return ListIconCatalog.GetImage("101.png");
                 case ActionGlyph.Eraser:
-                    Image = ListIconCatalog.GetImage("eraser.png");
-                    break;
+                    return ListIconCatalog.GetImage("eraser.png");
+                default:
+                    return null;
             }
         }
     }

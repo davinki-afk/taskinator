@@ -33,6 +33,10 @@
   <text key="ShowWindowOnStartup">Автоматты іске қосылғанда терезені көрсету</text>
   <text key="StartupChangeFailed">Автоматты іске қосу параметрін өзгерту мүмкін болмады.</text>
   <text key="InterfaceTheme">Интерфейс тақырыбы</text>
+  <text key="ToolbarDisplay">Құралдар тақтасының көрінісі</text>
+  <text key="ToolbarAutomatic">Автоматты түрде</text>
+  <text key="ToolbarIconsOnly">Тек белгішелер</text>
+  <text key="ToolbarIconsAndText">Белгішелер және мәтін</text>
   <text key="TaskCount">Тапсырмалар саны</text>
   <text key="CountAllTasks">Барлық тапсырмалар</text>
   <text key="CountIncompleteTasks">Тек аяқталмаған тапсырмалар</text>

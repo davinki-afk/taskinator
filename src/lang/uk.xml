@@ -33,6 +33,10 @@
   <text key="ShowWindowOnStartup">Показувати вікно під час автозапуску</text>
   <text key="StartupChangeFailed">Не вдалося змінити налаштування автозапуску.</text>
   <text key="InterfaceTheme">Тема інтерфейсу</text>
+  <text key="ToolbarDisplay">Вигляд панелі інструментів</text>
+  <text key="ToolbarAutomatic">Автоматично</text>
+  <text key="ToolbarIconsOnly">Лише піктограми</text>
+  <text key="ToolbarIconsAndText">Піктограми й текст</text>
   <text key="TaskCount">Лічильник завдань</text>
   <text key="CountAllTasks">Усі завдання</text>
   <text key="CountIncompleteTasks">Лише незавершені</text>

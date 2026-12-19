@@ -23,7 +23,6 @@ namespace Taskinator
             PreloadForm(new TextPromptForm(
                 L10n.Get(TextId.NewList), L10n.Get(TextId.ListName), String.Empty, ListIconCatalog.DefaultIconKey));
             PreloadForm(new IconPickerForm(ListIconCatalog.DefaultIconKey));
-            PreloadForm(new TaskEditorForm(null));
             PreloadForm(new TaskEditorForm(new TodoItem()));
         }
 

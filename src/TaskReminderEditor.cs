@@ -40,7 +40,7 @@ namespace Taskinator
                 Format = DateTimePickerFormat.Custom,
                 CustomFormat = L10n.Culture.DateTimeFormat.ShortDatePattern,
                 Location = compact ? new Point(8, 39) : new Point(148, 16),
-                Width = 92,
+                Width = compact ? 86 : 92,
                 Value = local
             };
             Controls.Add(datePicker);
@@ -51,8 +51,8 @@ namespace Taskinator
                 Format = DateTimePickerFormat.Custom,
                 CustomFormat = "HH:mm",
                 ShowUpDown = true,
-                Location = compact ? new Point(106, 39) : new Point(246, 16),
-                Width = 72,
+                Location = compact ? new Point(98, 39) : new Point(246, 16),
+                Width = compact ? 68 : 72,
                 Value = local
             };
             Controls.Add(timePicker);
@@ -71,7 +71,7 @@ namespace Taskinator
             {
                 AccessibleName = L10n.Get(TextId.ReminderInterval),
                 Location = compact ? new Point(8, 85) : new Point(148, 40),
-                Width = 92,
+                Width = compact ? 86 : 92,
                 Minimum = 1,
                 Maximum = Int32.MaxValue / ReminderSchedule.MinutesPerUnit[unit],
                 Value = minutes > 0 ? minutes / ReminderSchedule.MinutesPerUnit[unit] : 15
@@ -82,8 +82,8 @@ namespace Taskinator
             {
                 AccessibleName = L10n.Get(TextId.ReminderUnit),
                 DropDownStyle = ComboBoxStyle.DropDownList,
-                Location = compact ? new Point(106, 85) : new Point(246, 40),
-                Width = 72
+                Location = compact ? new Point(98, 85) : new Point(246, 40),
+                Width = compact ? 68 : 72
             };
             advanceUnit.Items.AddRange(ReminderSchedule.GetUnitNames());
             advanceUnit.SelectedIndex = unit;

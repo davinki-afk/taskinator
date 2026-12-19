@@ -6,6 +6,13 @@ using System.Xml.Serialization;
 
 namespace Taskinator
 {
+    public enum ToolbarDisplayMode
+    {
+        Automatic,
+        IconsOnly,
+        IconsAndText
+    }
+
     [Serializable]
     public class TodoStore
     {
@@ -22,6 +29,7 @@ namespace Taskinator
             CountOnlyIncompleteTasks = true;
             ShowTaskDetails = true;
             TaskDetailsWidth = DefaultTaskDetailsWidth;
+            ToolbarDock = "Top";
             ShowTaskDescriptions = true;
             ShowTaskSubtaskProgress = true;
             ShowTaskTags = true;
@@ -46,6 +54,12 @@ namespace Taskinator
         public bool ShowTaskDetails { get; set; }
         [DefaultValue(DefaultTaskDetailsWidth)]
         public int TaskDetailsWidth { get; set; }
+        [DefaultValue("Top")]
+        public string ToolbarDock { get; set; }
+        [DefaultValue(0)]
+        public int ToolbarOffset { get; set; }
+        [DefaultValue(ToolbarDisplayMode.Automatic)]
+        public ToolbarDisplayMode ToolbarDisplay { get; set; }
         [DefaultValue(true)]
         public bool ShowTaskDescriptions { get; set; }
         [DefaultValue(true)]

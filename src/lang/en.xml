@@ -33,6 +33,10 @@
   <text key="ShowWindowOnStartup">Show window on automatic startup</text>
   <text key="StartupChangeFailed">Could not change the Windows startup setting.</text>
   <text key="InterfaceTheme">Interface theme</text>
+  <text key="ToolbarDisplay">Toolbar appearance</text>
+  <text key="ToolbarAutomatic">Automatic</text>
+  <text key="ToolbarIconsOnly">Icons only</text>
+  <text key="ToolbarIconsAndText">Icons and text</text>
   <text key="TaskCount">Task count</text>
   <text key="CountAllTasks">All tasks</text>
   <text key="CountIncompleteTasks">Incomplete tasks only</text>

@@ -286,6 +286,11 @@ namespace Taskinator
             }
         }
 
+        internal int IndexOfSubtask(TodoSubtask subtask)
+        {
+            return subtasksListBox.Items.IndexOf(subtask);
+        }
+
         public bool IsComplete
         {
             get { return completedCheckBox.Checked; }
@@ -322,9 +327,13 @@ namespace Taskinator
             FocusTitle();
         }
 
-        internal void FocusTitle()
+        internal void FocusTitle(bool selectAll = false)
         {
             titleTextBox.Focus();
+            if (selectAll)
+            {
+                titleTextBox.SelectAll();
+            }
         }
 
         // Builds the subtask list and its editing controls.

@@ -54,13 +54,10 @@ namespace Taskinator
         private readonly List<KeyValuePair<int, Image>> detailIcons = new List<KeyValuePair<int, Image>>();
         private readonly StringBuilder previewText = new StringBuilder();
         private readonly List<TextStyle> previewStyles = new List<TextStyle>();
-        private readonly ActionButton closeButton;
-        private readonly ActionButton editButton;
         private readonly ThemeButton saveButton;
         private readonly ThemeButton cancelButton;
         private readonly TableLayoutPanel buttons;
         private readonly TableLayoutPanel editor;
-        private readonly ToolTip actionToolTip;
         private readonly Label titleLabel;
         private readonly Label descriptionLabel;
         private readonly TextBox titleTextBox;
@@ -73,40 +70,25 @@ namespace Taskinator
         private int selectedCount;
         private IEnumerable<TodoTag> availableTags;
         private TaskEditorForm taskEditor;
+        private bool creatingTask;
         private bool previewDirty;
         private bool refreshQueued;
         private bool renderingPreview;
 
-        internal event EventHandler CloseRequested;
         internal event Action<TodoItem, TaskEditorForm> SaveTaskRequested;
         internal event Func<TodoSubtask, string, string, bool> SaveSubtaskRequested;
         internal TodoItem EditingTask { get; private set; }
         internal TodoSubtask EditingSubtask { get; private set; }
         internal bool EditorHasFocus { get { return editor.ContainsFocus || (taskEditor != null && taskEditor.ContainsFocus); } }
 
-        internal TaskDetailsPanel(Label heading, Font font, int headerHeight, int actionsHeight, ToolTip actionToolTip)
+        internal TaskDetailsPanel(Label heading, Font font, int headerHeight, int actionsHeight)
         {
             this.heading = heading;
-            this.actionToolTip = actionToolTip;
             titleFont = new Font(font.FontFamily, 10F, FontStyle.Bold);
             labelFont = new Font(font, FontStyle.Bold);
 
             var header = new ThemeHeader { Dock = DockStyle.Top, Height = headerHeight };
-            var headerActions = new ThemeHeaderActions();
-            editButton = new ActionButton(ActionGlyph.Pencil) { Enabled = false };
-            editButton.Click += delegate { BeginEdit(); };
-            closeButton = new ActionButton(ActionGlyph.Cross) { Margin = new Padding(3, 3, 0, 3) };
-            closeButton.Click += delegate
-            {
-                if (CloseRequested != null)
-                {
-                    CloseRequested(this, EventArgs.Empty);
-                }
-            };
-            headerActions.Controls.Add(editButton);
-            headerActions.Controls.Add(closeButton);
             header.Controls.Add(heading);
-            header.Controls.Add(headerActions);
             details = new DetailsTextBox
             {
                 BackColor = SystemColors.Window,
@@ -148,8 +130,8 @@ namespace Taskinator
                 ScrollBars = ScrollBars.Vertical,
                 Margin = Padding.Empty
             };
-            saveButton = new ThemeButton { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 4, 0), Visible = false };
-            cancelButton = new ThemeButton { Dock = DockStyle.Fill, Margin = new Padding(4, 0, 0, 0), Visible = false };
+            saveButton = new ThemeButton { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 4, 0) };
+            cancelButton = new ThemeButton { Dock = DockStyle.Fill, Margin = new Padding(4, 0, 0, 0) };
             saveButton.Click += delegate { SaveEdit(); };
             cancelButton.Click += delegate { EndEdit(); };
             buttons = new TableLayoutPanel
@@ -158,6 +140,7 @@ namespace Taskinator
                 RowCount = 1,
                 Dock = DockStyle.Bottom,
                 Height = actionsHeight,
+                Visible = false,
                 Padding = new Padding(0, 5, 0, 0)
             };
             buttons.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
@@ -184,17 +167,14 @@ namespace Taskinator
 
         internal void ApplyLanguage()
         {
-            heading.Text = L10n.Get(TextId.TaskDetails);
-            details.AccessibleName = heading.Text;
-            closeButton.AccessibleName = L10n.Get(TextId.CloseTaskDetails);
-            actionToolTip.SetToolTip(closeButton, closeButton.AccessibleName);
+            heading.Text = L10n.Get(creatingTask ? TextId.CreateTask : TextId.TaskDetails);
+            details.AccessibleName = L10n.Get(TextId.TaskDetails);
             titleLabel.Text = L10n.Get(TextId.Name);
             titleTextBox.AccessibleName = titleLabel.Text;
             descriptionLabel.Text = L10n.Get(TextId.Description);
             descriptionTextBox.AccessibleName = descriptionLabel.Text;
             saveButton.Text = L10n.Get(TextId.SaveTaskDetails);
             cancelButton.Text = L10n.Get(TextId.Cancel);
-            SetEditCaption();
         }
 
         internal void ShowSelection(TodoItem task, TodoList list, TodoSubtask subtask, IEnumerable<TodoTag> tags, int selectedCount)
@@ -204,8 +184,6 @@ namespace Taskinator
             selectedSubtask = subtask;
             this.selectedCount = selectedCount;
             availableTags = tags;
-            editButton.Enabled = task != null && EditingTask == null;
-            SetEditCaption();
             previewDirty = true;
             QueuePreviewRefresh();
         }
@@ -338,35 +316,40 @@ namespace Taskinator
             SendMessage(details.Handle, SetParagraphFormatMessage, IntPtr.Zero, ref format);
         }
 
-        private void SetEditCaption()
-        {
-            string caption = L10n.Get(selectedSubtask == null ? TextId.EditTask : TextId.EditSubtask);
-            editButton.AccessibleName = caption;
-            if (actionToolTip.GetToolTip(editButton) != caption)
-            {
-                actionToolTip.SetToolTip(editButton, caption);
-            }
-        }
-
-        private void BeginEdit()
+        internal void BeginEdit(bool creatingTask = false)
         {
             if (selectedTask == null)
             {
                 return;
             }
+            if (EditingTask != null)
+            {
+                if (EditingTask == selectedTask && EditingSubtask == selectedSubtask)
+                {
+                    if (taskEditor != null)
+                    {
+                        taskEditor.FocusTitle();
+                    }
+                    else
+                    {
+                        titleTextBox.Focus();
+                    }
+                }
+                return;
+            }
+            this.creatingTask = creatingTask;
+            heading.Text = L10n.Get(creatingTask ? TextId.CreateTask : TextId.TaskDetails);
             EditingTask = selectedTask;
             EditingSubtask = selectedSubtask;
             detailsHost.Hide();
-            editButton.Enabled = false;
-            saveButton.Show();
-            cancelButton.Show();
+            buttons.Show();
             if (EditingSubtask == null)
             {
                 taskEditor = new TaskEditorForm(EditingTask, availableTags, true) { Dock = DockStyle.Fill };
                 body.Padding = Padding.Empty;
                 body.Controls.Add(taskEditor);
                 taskEditor.Show();
-                taskEditor.FocusTitle();
+                taskEditor.FocusTitle(creatingTask);
             }
             else
             {
@@ -377,7 +360,7 @@ namespace Taskinator
             }
         }
 
-        private void SaveEdit()
+        internal void SaveEdit()
         {
             if (taskEditor != null)
             {
@@ -405,6 +388,8 @@ namespace Taskinator
         internal void EndEdit()
         {
             bool restoreFocus = EditorHasFocus || buttons.ContainsFocus;
+            creatingTask = false;
+            heading.Text = L10n.Get(TextId.TaskDetails);
             EditingTask = null;
             EditingSubtask = null;
             if (taskEditor != null)
@@ -414,13 +399,11 @@ namespace Taskinator
                 body.Padding = BodyPadding;
             }
             editor.Hide();
-            saveButton.Hide();
-            cancelButton.Hide();
+            buttons.Hide();
             detailsHost.Show();
-            editButton.Enabled = selectedTask != null;
-            if (restoreFocus && editButton.CanFocus)
+            if (restoreFocus && details.CanFocus)
             {
-                editButton.Focus();
+                details.Focus();
             }
         }
 

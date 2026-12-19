@@ -4,15 +4,17 @@ Taskinator is a desktop task manager for Windows. You can maintain several to-do
 
 ## Lists and tasks
 
-1. Click **+** below **My lists** to create a list. You can assign an icon to the list, rename it later, and drag lists to reorder them.
-2. Select a list and click **+** above the task pane or press `Ctrl+N`. In the task editor, enter a title and add a description, subtasks, and colored tags. You can choose a color for the task title, give each subtask its own description, and mark each subtask complete individually.
-3. Use the checkboxes in the list to mark tasks complete. Completed tasks appear in a collapsible section, where you can reopen or delete them. Drag tasks within a list to reorder them, or drop them onto another list's name to move them there. You can also move tasks from the context menu.
+The menu bar contains **Settings**, **Search**, and **Help**. The primary part of the add, edit, and delete buttons follows the last active list or task pane. Their arrows open both available commands. These commands are also available by right-clicking the toolbar or the window's empty area. Drag the toolbar by its dotted grip to dock it against any edge of the window. Taskinator remembers its position. Under **Settings → Appearance → Toolbar appearance**, choose icons only, icons and text, or automatic mode (text on horizontal toolbars and icons on vertical toolbars).
+
+1. Open the **+** menu on the toolbar and choose **Create list**. You can assign an icon to the list, rename it later with the pencil menu, and drag lists to reorder them.
+2. Select a list and choose **Create task** from the **+** menu or press `Ctrl+N`. A task named **New task** is created immediately and its editor opens in the right pane. Enter a title and add a description, subtasks, and colored tags, then save your changes. You can choose a color for the task title, give each subtask its own description, and mark each subtask complete individually.
+3. Use the checkboxes in the list to mark tasks complete. Completed tasks appear in a collapsible section. Use the toolbar's eraser to clear completed tasks in the current list, or the delete menu to remove selected tasks or a list. Drag tasks within a list to reorder them, or drop them onto another list's name to move them there. You can also move tasks from the context menu.
 
 The **All tasks** and **Completed tasks** views bring together tasks from all lists. **Today** and **This week** show tasks with reminders scheduled for the current day or the current calendar week, Monday through Sunday, in local time.
 
 Open **Search** (`Ctrl+F`) to find a task by title, description, or tag, or a subtask by title or description. You can filter results by reminder date range and hide completed items. Select a result to go to the task or subtask in its list.
 
-Select a task or subtask to read its details in the right pane. Drag the divider to resize the pane, close it with **×**, and reopen it with **Task details** on the toolbar. Use the pencil in the pane to edit a task or subtask. Under **Settings → Appearance → Lines in the task list**, choose which details appear beneath task names.
+Select a task or subtask to read its details in the right pane. Drag the divider to resize the pane and use **Task details** on the toolbar to show or hide it. Choose the task or subtask command in the toolbar's pencil menu to open the selected item in the right-hand editor. Selecting another task saves the previous edits and displays the newly selected task. Under **Settings → Appearance → Lines in the task list**, choose which details appear beneath task names.
 
 ## Reminders and background operation
 
@@ -22,7 +24,7 @@ Closing the window keeps Taskinator running in the notification area. Double-cli
 
 ## Settings and data
 
-- **Interface.** Taskinator supports Russian, English, Ukrainian, Belarusian, and Kazakh. You can choose the system theme or one of three Office 2003-style color schemes. In the Office themes, dialog buttons and list and task action buttons use vertical gradients, with yellow-orange highlights for hover, press, and selection. Disabled buttons use muted colors. The top toolbar uses its own theme renderer. In Settings, you can also change keyboard shortcuts and choose whether the list counter includes all tasks or only incomplete tasks.
+- **Interface.** Taskinator supports Russian, English, Ukrainian, Belarusian, and Kazakh. You can choose the system theme or one of three Office 2003-style color schemes. In the Office themes, dialog buttons and list and task action buttons use vertical gradients, with yellow-orange highlights for hover, press, and selection. Disabled buttons use muted colors. The movable toolbar and menus use the professional Office-style renderer with matching gradients, embossed separators, menu icon margins, and distinct hover, pressed, and checked states. In Settings, you can also change keyboard shortcuts and choose whether the list counter includes all tasks or only incomplete tasks.
 - **Sounds.** Under **Settings → Sounds**, you can select or import a folder containing WAV files. `taskcomplete.wav` plays when you complete a task, `reminder.wav` plays for an early reminder, and `alarm.wav` plays at the scheduled time. If a file is missing or cannot be played, Taskinator uses the corresponding sound from `sounds/default`. You can turn off the task completion sound separately.
 - **Storage.** Taskinator automatically saves tasks and settings to `%APPDATA%\Taskinator\lists.xml`. Copy this file to back up your tasks and settings.
 - **Import and export.** Under **Settings → Import and export**, you can export lists, tasks, subtasks, and tags in Taskinator's XML or CSV format. Importing adds records with new IDs and keeps the existing records. Click **OK** to apply the import.
