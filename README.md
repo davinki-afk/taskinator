@@ -89,7 +89,7 @@ The installer is written to `installer\Output\Taskinator-Setup.exe`. The script 
 
 ### Build release packages with GitHub Actions
 
-Open **Actions → Build Taskinator → Run workflow**, select the source branch and enter the release version (for example, `1.2` or `1.2.1`). Enable `native_theme` to include the x86 and x64 Win32++ DLLs for Windows 7 and later. Leave it disabled for the Windows XP SP3 build.
+Open **Actions → Build Taskinator → Run workflow**, select the source branch and enter the release version (for example, `1.3` or `1.3.1`). Enable `native_theme` to include the x86 and x64 Win32++ DLLs for Windows 7 and later. Leave it disabled for the Windows XP SP3 build.
 
 Download the `Taskinator-<version>` artifact from the completed workflow run. It contains:
 

@@ -7,15 +7,50 @@
 <body>
 <ul>
   <li><object type="text/sitemap">
-    <param name="Name" value="Возможности Taskinator">
+    <param name="Name" value="Что такое Taskinator">
     <param name="Local" value="overview.htm">
   </object></li>
+  <li><object type="text/sitemap">
+    <param name="Name" value="Настройки">
+    <param name="Local" value="settings.htm">
+  </object>
+  <ul>
+    <li><object type="text/sitemap">
+      <param name="Name" value="Общие">
+      <param name="Local" value="settings-general.htm">
+    </object></li>
+    <li><object type="text/sitemap">
+      <param name="Name" value="Язык">
+      <param name="Local" value="settings-language.htm">
+    </object></li>
+    <li><object type="text/sitemap">
+      <param name="Name" value="Оформление">
+      <param name="Local" value="settings-appearance.htm">
+    </object></li>
+    <li><object type="text/sitemap">
+      <param name="Name" value="Теги">
+      <param name="Local" value="settings-tags.htm">
+    </object></li>
+    <li><object type="text/sitemap">
+      <param name="Name" value="Импорт и экспорт">
+      <param name="Local" value="settings-transfer.htm">
+    </object></li>
+    <li><object type="text/sitemap">
+      <param name="Name" value="Горячие клавиши">
+      <param name="Local" value="settings-shortcuts.htm">
+    </object></li>
+    <li><object type="text/sitemap">
+      <param name="Name" value="Звуки">
+      <param name="Local" value="settings-sounds.htm">
+    </object></li>
+  </ul>
+  </li>
   <li><object type="text/sitemap">
     <param name="Name" value="Свои звуки">
     <param name="Local" value="sounds.htm">
   </object></li>
   <li><object type="text/sitemap">
-    <param name="Name" value="Контакты">
+    <param name="Name" value="Разработчики">
     <param name="Local" value="contacts.htm">
   </object></li>
 </ul>
