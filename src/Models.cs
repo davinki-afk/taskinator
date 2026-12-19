@@ -16,6 +16,9 @@ namespace Taskinator
     [Serializable]
     public class TodoStore
     {
+        internal const int DefaultWindowWidth = 960;
+        internal const int DefaultWindowHeight = 560;
+        internal const int DefaultListColumnWidth = 205;
         internal const int DefaultTaskDetailsWidth = 275;
 
         // Creates an empty store with the default application settings.
@@ -28,6 +31,9 @@ namespace Taskinator
             Theme = ThemeStyle.DefaultKey;
             CountOnlyIncompleteTasks = true;
             ShowTaskDetails = true;
+            WindowWidth = DefaultWindowWidth;
+            WindowHeight = DefaultWindowHeight;
+            ListColumnWidth = DefaultListColumnWidth;
             TaskDetailsWidth = DefaultTaskDetailsWidth;
             ToolbarDock = "Top";
             ShowTaskDescriptions = true;
@@ -52,6 +58,14 @@ namespace Taskinator
         public bool ShowSeparateSubtaskCount { get; set; }
         [DefaultValue(true)]
         public bool ShowTaskDetails { get; set; }
+        [DefaultValue(DefaultWindowWidth)]
+        public int WindowWidth { get; set; }
+        [DefaultValue(DefaultWindowHeight)]
+        public int WindowHeight { get; set; }
+        [DefaultValue(false)]
+        public bool WindowMaximized { get; set; }
+        [DefaultValue(DefaultListColumnWidth)]
+        public int ListColumnWidth { get; set; }
         [DefaultValue(DefaultTaskDetailsWidth)]
         public int TaskDetailsWidth { get; set; }
         [DefaultValue("Top")]

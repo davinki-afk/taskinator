@@ -14,6 +14,10 @@ namespace Taskinator
         private readonly ComboBox taskCountComboBox;
         private readonly ComboBox taskCountFormatComboBox;
         private readonly bool showTaskDetails;
+        private readonly int windowWidth;
+        private readonly int windowHeight;
+        private readonly bool windowMaximized;
+        private readonly int listColumnWidth;
         private readonly int taskDetailsWidth;
         private readonly string toolbarDock;
         private readonly int toolbarOffset;
@@ -49,6 +53,10 @@ namespace Taskinator
             ThemeStyle.StyleDialog(this);
             lists = store.Lists;
             showTaskDetails = store.ShowTaskDetails;
+            windowWidth = store.WindowWidth;
+            windowHeight = store.WindowHeight;
+            windowMaximized = store.WindowMaximized;
+            listColumnWidth = store.ListColumnWidth;
             taskDetailsWidth = store.TaskDetailsWidth;
             toolbarDock = store.ToolbarDock;
             toolbarOffset = store.ToolbarOffset;
@@ -375,6 +383,10 @@ namespace Taskinator
                 CountOnlyIncompleteTasks = taskCountComboBox.SelectedIndex == 1,
                 ShowSeparateSubtaskCount = taskCountFormatComboBox.SelectedIndex == 1,
                 ShowTaskDetails = showTaskDetails,
+                WindowWidth = windowWidth,
+                WindowHeight = windowHeight,
+                WindowMaximized = windowMaximized,
+                ListColumnWidth = listColumnWidth,
                 TaskDetailsWidth = taskDetailsWidth,
                 ToolbarDock = toolbarDock,
                 ToolbarOffset = toolbarOffset,

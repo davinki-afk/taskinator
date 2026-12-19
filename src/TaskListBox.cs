@@ -389,6 +389,7 @@ namespace Taskinator
             CheckBoxState state = subtask.IsComplete ? CheckBoxState.CheckedNormal : CheckBoxState.UncheckedNormal;
             Rectangle checkBox = GetSubtaskCheckBoxBounds(e.Graphics, e.Bounds, e.Font.Height);
             CheckBoxRenderer.DrawCheckBox(e.Graphics, checkBox.Location, state);
+            color = GetCompletionTextColor(subtask.IsComplete, color, background);
             using (Font completedFont = subtask.IsComplete ? new Font(e.Font, e.Font.Style | FontStyle.Strikeout) : null)
             {
                 Font font = completedFont ?? e.Font;
@@ -396,7 +397,7 @@ namespace Taskinator
                 if (HasDescription(subtask.Description))
                 {
                     bounds.Offset(0, bounds.Height);
-                    Color descriptionColor = selectedOrHighContrast ? color : Color.DimGray;
+                    Color descriptionColor = subtask.IsComplete || selectedOrHighContrast ? color : Color.DimGray;
                     DrawTaskLine(e.Graphics, SingleLinePreview(subtask.Description), SearchQuery, font, bounds, descriptionColor, background);
                 }
             }
@@ -419,16 +420,22 @@ namespace Taskinator
             Rectangle checkBox = GetCheckBoxBounds(e.Graphics, e.Bounds);
             CheckBoxRenderer.DrawCheckBox(e.Graphics, checkBox.Location, state);
 
-            // Choose a readable gray for both light rows and dark system selections.
-            if (task.IsComplete && !SystemInformation.HighContrast)
-            {
-                titleColor = rowBackground.GetBrightness() < 0.5F ? Color.Gainsboro : Color.DimGray;
-            }
+            titleColor = GetCompletionTextColor(task.IsComplete, titleColor, rowBackground);
             using (Font completedFont = task.IsComplete ? new Font(e.Font, e.Font.Style | FontStyle.Strikeout) : null)
             {
                 Color descriptionColor = task.IsComplete || selectedOrHighContrast ? titleColor : Color.DimGray;
                 DrawTaskText(e, task, list, completedFont ?? e.Font, titleColor, descriptionColor, rowBackground);
             }
+        }
+
+        // Chooses a readable completed-row gray for both light and dark backgrounds.
+        private static Color GetCompletionTextColor(bool complete, Color color, Color background)
+        {
+            if (complete && !SystemInformation.HighContrast)
+            {
+                return background.GetBrightness() < 0.5F ? Color.Gainsboro : Color.DimGray;
+            }
+            return color;
         }
 
         // Calculates the row space available for text content.

@@ -80,6 +80,9 @@
     <EmbeddedResource Include="..\installer\taskinator.ico">
       <LogicalName>Taskinator.taskinator.ico</LogicalName>
     </EmbeddedResource>
+    <EmbeddedResource Include="taskinator_sp.jpg">
+      <LogicalName>Taskinator.taskinator-sp.jpg</LogicalName>
+    </EmbeddedResource>
     <Content Include="lang\*.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>

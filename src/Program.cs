@@ -1,4 +1,6 @@
 using System;
+using System.Drawing;
+using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -49,10 +51,32 @@ namespace Taskinator
                 {
                     Application.EnableVisualStyles();
                     Application.SetCompatibleTextRenderingDefault(false);
-                    using (MainForm mainForm = new MainForm())
+                    using (Form splash = automaticStartup ? null : CreateSplash())
                     {
-                        mainForm.Shown += MainForm_Shown;
-                        mainForm.Run(automaticStartup);
+                        if (splash != null)
+                        {
+                            splash.Show();
+                            splash.Update();
+                        }
+
+                        using (MainForm mainForm = new MainForm())
+                        {
+                            mainForm.Shown += delegate
+                            {
+                                try
+                                {
+                                    FormPreloader.Preload();
+                                }
+                                finally
+                                {
+                                    if (splash != null)
+                                    {
+                                        splash.Close();
+                                    }
+                                }
+                            };
+                            mainForm.Run(automaticStartup);
+                        }
                     }
                 }
                 finally
@@ -63,10 +87,27 @@ namespace Taskinator
             }
         }
 
-        // Preloads commonly used dialogs and icons when the main window is first shown.
-        private static void MainForm_Shown(object sender, EventArgs e)
+        // Creates the startup window using the image embedded in the executable.
+        private static Form CreateSplash()
         {
-            FormPreloader.Preload();
+            Bitmap bitmap;
+            using (Stream stream = typeof(Program).Assembly.GetManifestResourceStream("Taskinator.taskinator-sp.jpg"))
+            using (Image image = Image.FromStream(stream))
+            {
+                bitmap = new Bitmap(image);
+            }
+
+            Form splash = new Form
+            {
+                AutoScaleMode = AutoScaleMode.None,
+                FormBorderStyle = FormBorderStyle.None,
+                StartPosition = FormStartPosition.CenterScreen,
+                ShowInTaskbar = false,
+                ClientSize = bitmap.Size,
+                BackgroundImage = bitmap
+            };
+            splash.Disposed += delegate { bitmap.Dispose(); };
+            return splash;
         }
     }
 }

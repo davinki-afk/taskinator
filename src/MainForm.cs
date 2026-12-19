@@ -45,6 +45,7 @@ namespace Taskinator
         private Rectangle toolbarBounds;
         private bool exitRequested;
         private bool resourcesDisposed;
+        private bool windowLayoutRestored;
         private TodoStore store;
         private ListBox listsListBox;
         private bool loadingLists;
@@ -111,6 +112,7 @@ namespace Taskinator
             ApplyLanguage();
             ApplyTheme();
             LoadLists(null);
+            RestoreWindowSize();
 
             if (loadError != null)
             {
@@ -132,7 +134,7 @@ namespace Taskinator
         {
             Font = new Font("Tahoma", 8.25F);
             MinimumSize = new Size(MinimumWindowWidth, MinimumWindowHeight);
-            Size = new Size(960, 560);
+            Size = new Size(TodoStore.DefaultWindowWidth, TodoStore.DefaultWindowHeight);
             StartPosition = FormStartPosition.CenterScreen;
             Icon = applicationIcon;
 
@@ -846,8 +848,47 @@ namespace Taskinator
             mainSplit.Panel1MinSize = ListColumnMinimumWidth;
             UpdateTaskPaneMinimumWidth();
             int maximumDistance = mainSplit.ClientSize.Width - mainSplit.Panel2MinSize - mainSplit.SplitterWidth;
-            mainSplit.SplitterDistance = Math.Min(205, maximumDistance);
+            mainSplit.SplitterDistance = Math.Min(maximumDistance, Math.Max(ListColumnMinimumWidth, store.ListColumnWidth));
             ApplyTaskDetailsWidth();
+            windowLayoutRestored = true;
+            mainSplit.SplitterMoved += delegate
+            {
+                if (Visible && WindowState != FormWindowState.Minimized)
+                {
+                    store.ListColumnWidth = mainSplit.SplitterDistance;
+                    ScheduleDetailsPreferencesSave();
+                }
+            };
+            RememberWindowSize();
+        }
+
+        // Keeps a saved normal size within the available desktop and current minimum size.
+        private void RestoreWindowSize()
+        {
+            Size available = Screen.PrimaryScreen.WorkingArea.Size;
+            Size = new Size(
+                Math.Max(MinimumSize.Width, Math.Min(available.Width, store.WindowWidth)),
+                Math.Max(MinimumSize.Height, Math.Min(available.Height, store.WindowHeight)));
+            if (store.WindowMaximized)
+            {
+                WindowState = FormWindowState.Maximized;
+            }
+        }
+
+        private void RememberWindowSize()
+        {
+            if (!windowLayoutRestored || !Visible || WindowState == FormWindowState.Minimized)
+            {
+                return;
+            }
+
+            Size normalSize = WindowState == FormWindowState.Normal ? Size : RestoreBounds.Size;
+            if (normalSize.Width > 0 && normalSize.Height > 0)
+            {
+                store.WindowWidth = normalSize.Width;
+                store.WindowHeight = normalSize.Height;
+            }
+            store.WindowMaximized = WindowState == FormWindowState.Maximized;
         }
 
         private void UpdateTaskPaneMinimumWidth()
@@ -933,6 +974,7 @@ namespace Taskinator
         protected override void OnResize(EventArgs e)
         {
             base.OnResize(e);
+            RememberWindowSize();
             if (inSizeMove && topStrip.Bounds != toolbarBounds)
             {
                 toolbarBounds = topStrip.Bounds;
@@ -2269,9 +2311,11 @@ namespace Taskinator
         // Hides the window on a normal close and saves data when the application exits.
         private void MainForm_FormClosing(object sender, FormClosingEventArgs e)
         {
+            RememberWindowSize();
             if (!exitRequested && e.CloseReason == CloseReason.UserClosing)
             {
                 e.Cancel = true;
+                SaveData();
                 Hide();
                 return;
             }
