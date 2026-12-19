@@ -91,7 +91,7 @@ The installer is written to `installer\Output\Taskinator-Setup.exe`. The script 
 
 Open **Actions → Build Taskinator → Run workflow**, select the source branch and enter the release version (for example, `1.3` or `1.3.1`). Enable `native_theme` to include the x86 and x64 Win32++ DLLs for Windows 7 and later. Leave it disabled for the Windows XP SP3 build.
 
-Download the `Taskinator-<version>` artifact from the completed workflow run. It contains:
+After the workflow completes, open **Releases → Taskinator <version>** (tag `v<version>`). The workflow creates the release if necessary and replaces the matching files when rebuilding the same version. The release contains:
 
 - `Taskinator-<version>-Setup.exe` — the Windows installer.
 - `Taskinator-<version>-Release.zip` — the ready-to-run application, containing the executable, resources, help and license.
