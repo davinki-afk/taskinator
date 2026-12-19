@@ -97,6 +97,8 @@
   <text key="Description">Description</text>
   <text key="Subtasks">Subtasks</text>
   <text key="SubtaskTitle">Subtask title</text>
+  <text key="AddSubtask">Add subtask</text>
+  <text key="NewSubtask">New subtask</text>
   <text key="EditSubtask">Edit subtask</text>
   <text key="DeleteSubtask">Delete subtask</text>
   <text key="ConfirmDeleteSubtask">Delete the subtask “{0}”?</text>

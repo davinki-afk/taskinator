@@ -167,7 +167,7 @@ namespace Taskinator
 
         internal void ApplyLanguage()
         {
-            heading.Text = L10n.Get(creatingTask ? TextId.CreateTask : TextId.TaskDetails);
+            heading.Text = L10n.Get(creatingTask ? (EditingSubtask == null ? TextId.CreateTask : TextId.AddSubtask) : TextId.TaskDetails);
             details.AccessibleName = L10n.Get(TextId.TaskDetails);
             titleLabel.Text = L10n.Get(TextId.Name);
             titleTextBox.AccessibleName = titleLabel.Text;
@@ -338,9 +338,9 @@ namespace Taskinator
                 return;
             }
             this.creatingTask = creatingTask;
-            heading.Text = L10n.Get(creatingTask ? TextId.CreateTask : TextId.TaskDetails);
             EditingTask = selectedTask;
             EditingSubtask = selectedSubtask;
+            heading.Text = L10n.Get(creatingTask ? (EditingSubtask == null ? TextId.CreateTask : TextId.AddSubtask) : TextId.TaskDetails);
             detailsHost.Hide();
             buttons.Show();
             if (EditingSubtask == null)
@@ -357,6 +357,10 @@ namespace Taskinator
                 descriptionTextBox.Text = EditingSubtask.Description;
                 editor.Show();
                 titleTextBox.Focus();
+                if (creatingTask)
+                {
+                    titleTextBox.SelectAll();
+                }
             }
         }
 

@@ -135,6 +135,8 @@ namespace Taskinator
         Description,
         Subtasks,
         SubtaskTitle,
+        AddSubtask,
+        NewSubtask,
         EditSubtask,
         DeleteSubtask,
         ConfirmDeleteSubtask,

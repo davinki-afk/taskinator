@@ -97,6 +97,8 @@
   <text key="Description">Опис</text>
   <text key="Subtasks">Підзавдання</text>
   <text key="SubtaskTitle">Назва підзавдання</text>
+  <text key="AddSubtask">Додати підзавдання</text>
+  <text key="NewSubtask">Нове підзавдання</text>
   <text key="EditSubtask">Редагувати підзавдання</text>
   <text key="DeleteSubtask">Видалити підзавдання</text>
   <text key="ConfirmDeleteSubtask">Видалити підзавдання «{0}»?</text>

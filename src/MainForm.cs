@@ -73,6 +73,7 @@ namespace Taskinator
         private ToolStripMenuItem addTaskMenuItem;
         private ToolStripMenuItem editTaskMenuItem;
         private ToolStripMenuItem deleteTaskMenuItem;
+        private ToolStripButton addSubtaskButton;
         private ToolStripButton deleteCompletedTasksButton;
         private SplitContainer mainSplit;
 
@@ -162,6 +163,19 @@ namespace Taskinator
             deleteTaskMenuItem = CreateMenuItem(TextId.DeleteTask, DeleteTaskButton_Click);
             deleteMenuButton = CreateToolbarMenu(ActionGlyph.Cross, TextId.Delete, deleteListMenuItem, deleteTaskMenuItem);
             topStrip.Items.Add(deleteMenuButton);
+
+            addSubtaskButton = new ToolStripButton
+            {
+                DisplayStyle = ToolStripItemDisplayStyle.ImageAndText,
+                TextAlign = ContentAlignment.MiddleLeft,
+                ImageAlign = ContentAlignment.MiddleLeft,
+                Image = ListIconCatalog.GetImage("113.png"),
+                AutoToolTip = false,
+                Available = false
+            };
+            addSubtaskButton.Click += AddSubtaskButton_Click;
+            actionText.Add(addSubtaskButton, TextId.AddSubtask);
+            topStrip.Items.Add(addSubtaskButton);
 
             deleteCompletedTasksButton = new ToolStripButton
             {
@@ -443,36 +457,67 @@ namespace Taskinator
         // Creates the context menus for moving lists and tasks.
         private void InitializeMoveMenus()
         {
+            ToolStripMenuItem createList = CreateContextAction(TextId.CreateList, ActionGlyph.Plus, NewListButton_Click);
+            ToolStripMenuItem renameList = CreateContextAction(TextId.RenameList, ActionGlyph.Pencil, RenameListButton_Click);
+            ToolStripMenuItem deleteList = CreateContextAction(TextId.DeleteList, ActionGlyph.Cross, DeleteListButton_Click);
+            ToolStripMenuItem createListTask = CreateContextAction(TextId.CreateTask, ActionGlyph.Plus, AddTaskButton_Click);
+            ToolStripMenuItem editListTask = CreateContextAction(TextId.EditTask, ActionGlyph.Pencil, EditTaskButton_Click);
+            ToolStripMenuItem deleteListTask = CreateContextAction(TextId.DeleteTask, ActionGlyph.Cross, DeleteTaskButton_Click);
+            listMoveMenu.Items.AddRange(new ToolStripItem[]
+            {
+                createList, renameList, deleteList, new ToolStripSeparator(), createListTask, editListTask, deleteListTask,
+                new ToolStripSeparator()
+            });
             InitializeMoveMenu(listMoveMenu, listsListBox, offset => MoveList(CurrentList, offset));
+            listMoveMenu.Opening += delegate
+            {
+                bool hasList = CurrentList != null;
+                renameList.Enabled = deleteList.Enabled = createListTask.Enabled = hasList;
+                TodoItem[] selected = tasksListBox.SelectedTasks();
+                TaskListBox.SubtaskRow child = tasksListBox.SelectedSubtask;
+                editListTask.Visible = hasList && (child != null || selected.Length == 1);
+                deleteListTask.Visible = hasList && (child != null || selected.Length > 0);
+                SetActionCaption(editListTask, child != null ? TextId.EditSubtask : TextId.EditTask, TextId.EditTask);
+                SetActionCaption(deleteListTask, child != null ? TextId.DeleteSubtask :
+                    selected.Length > 1 ? TextId.DeleteSelectedTasks : TextId.DeleteTask, TextId.DeleteTask);
+            };
+
+            ToolStripMenuItem createTask = CreateContextAction(TextId.CreateTask, ActionGlyph.Plus, AddTaskButton_Click);
+            ToolStripMenuItem addSubtask = CreateMenuItem(TextId.AddSubtask, AddSubtaskButton_Click, false);
+            addSubtask.Image = addSubtaskButton.Image;
+            ToolStripMenuItem editTask = CreateContextAction(TextId.EditTask, ActionGlyph.Pencil, EditTaskButton_Click);
+            ToolStripMenuItem deleteSelected = CreateContextAction(TextId.DeleteTask, ActionGlyph.Cross, DeleteTaskButton_Click);
+            taskMoveMenu.Items.AddRange(new ToolStripItem[]
+            {
+                createTask, addSubtask, editTask, deleteSelected, new ToolStripSeparator()
+            });
             InitializeMoveMenu(taskMoveMenu, tasksListBox, StepSelectedTasks);
             ToolStripMenuItem moveToList = new ToolStripMenuItem { Image = ListIconCatalog.GetImage("131.png") };
-            ToolStripMenuItem markComplete = new ToolStripMenuItem();
-            ToolStripMenuItem markIncomplete = new ToolStripMenuItem();
-            ToolStripMenuItem editSubtask = new ToolStripMenuItem();
-            ToolStripMenuItem deleteSelected = new ToolStripMenuItem();
-            ToolStripMenuItem selectAll = new ToolStripMenuItem();
+            ToolStripMenuItem markComplete = new ToolStripMenuItem { Image = ListIconCatalog.GetImage("152.png") };
+            ToolStripMenuItem markIncomplete = new ToolStripMenuItem { Image = ListIconCatalog.GetImage("151.png") };
+            ToolStripMenuItem selectAll = new ToolStripMenuItem { Image = ListIconCatalog.GetImage("186.png") };
             markComplete.Click += delegate { MarkSelectionComplete(true); };
             markIncomplete.Click += delegate { MarkSelectionComplete(false); };
-            editSubtask.Click += EditTaskButton_Click;
-            deleteSelected.Click += DeleteTaskButton_Click;
             selectAll.Click += delegate { tasksListBox.SelectAllTasks(); };
             taskMoveMenu.Items.AddRange(new ToolStripItem[]
             {
-                moveToList, new ToolStripSeparator(), markComplete, markIncomplete, editSubtask, deleteSelected,
+                moveToList, new ToolStripSeparator(), markComplete, markIncomplete,
                 new ToolStripSeparator(), selectAll
             });
             taskMoveMenu.Opening += delegate
             {
                 TodoItem[] selected = tasksListBox.SelectedTasks();
                 TaskListBox.SubtaskRow child = tasksListBox.SelectedSubtask;
-                editSubtask.Text = L10n.Get(TextId.EditSubtask);
-                editSubtask.Visible = child != null;
+                createTask.Enabled = store.Lists.Count > 0;
+                addSubtask.Visible = selected.Length == 1 && tasksListBox.SelectedItems.Count == 1;
+                editTask.Enabled = child != null || selected.Length == 1;
+                SetActionCaption(editTask, child != null ? TextId.EditSubtask : TextId.EditTask, TextId.EditTask);
                 markComplete.Text = L10n.Get(TextId.MarkTasksComplete);
                 markComplete.Enabled = child != null ? !child.Subtask.IsComplete : selected.Any(item => !item.IsComplete);
                 markIncomplete.Text = L10n.Get(TextId.MarkTasksIncomplete);
                 markIncomplete.Enabled = child != null ? child.Subtask.IsComplete : selected.Any(item => item.IsComplete);
                 TextId deleteCaption = selected.Length > 1 ? TextId.DeleteSelectedTasks : TextId.DeleteTask;
-                deleteSelected.Text = L10n.Get(child != null ? TextId.DeleteSubtask : deleteCaption);
+                SetActionCaption(deleteSelected, child != null ? TextId.DeleteSubtask : deleteCaption, TextId.DeleteTask);
                 deleteSelected.Enabled = child != null || selected.Length > 0;
                 selectAll.Text = L10n.Get(TextId.SelectAllTasks);
                 selectAll.Enabled = tasksListBox.Items.OfType<TodoItem>().Count() > selected.Length;
@@ -500,6 +545,13 @@ namespace Taskinator
             };
         }
 
+        private ToolStripMenuItem CreateContextAction(TextId action, ActionGlyph glyph, EventHandler click)
+        {
+            ToolStripMenuItem item = CreateMenuItem(action, click, false);
+            item.Image = ActionButton.GetGlyphImage(glyph);
+            return item;
+        }
+
         // Wires shared selection, movement, and context-menu behavior for a list box.
         private void InitializeMoveMenu(ContextMenuStrip menu, ListBox listBox, Action<int> move)
         {
@@ -516,14 +568,12 @@ namespace Taskinator
                 if (listBox == tasksListBox)
                 {
                     TodoItem[] selected = tasksListBox.SelectedTasks();
-                    e.Cancel = !tasksListBox.Items.OfType<TodoItem>().Any();
                     moveUp.Enabled = GetSteppedTaskOrder(selected, -1) != null;
                     moveDown.Enabled = GetSteppedTaskOrder(selected, 1) != null;
                 }
                 else
                 {
                     int index = store.Lists.IndexOf(CurrentList);
-                    e.Cancel = index < 0;
                     moveUp.Enabled = index > 0;
                     moveDown.Enabled = index >= 0 && index < store.Lists.Count - 1;
                 }
@@ -538,6 +588,10 @@ namespace Taskinator
                 int index = RowAtPoint(listBox, e.Location);
                 if (index < 0)
                 {
+                    if (listBox == tasksListBox)
+                    {
+                        tasksListBox.SelectOnly(-1);
+                    }
                     return;
                 }
 
@@ -1074,6 +1128,7 @@ namespace Taskinator
             bool subtaskSelected = subtask != null;
             bool canEditTask = subtaskSelected || selectedCount == 1;
             bool canDeleteTask = subtaskSelected || selectedCount > 0;
+            addSubtaskButton.Available = selectedCount == 1 && tasksListBox.SelectedItems.Count == 1;
             editMenuButton.Enabled = hasList || canEditTask;
             deleteMenuButton.Enabled = hasList || canDeleteTask;
             renameListMenuItem.Enabled = deleteListMenuItem.Enabled = hasList;
@@ -1735,6 +1790,39 @@ namespace Taskinator
                 listsListBox.SelectedItem = list;
             }
             SelectTask(item);
+            SetTaskDetailsVisibility(true);
+            taskDetailsPanel.BeginEdit(true);
+        }
+
+        // Creates a subtask in the selected task and opens it in the details editor.
+        private void AddSubtaskButton_Click(object sender, EventArgs e)
+        {
+            TodoItem selected = CurrentItem;
+            if (selected == null || tasksListBox.SelectedItems.Count != 1 || !TryFinishPanelEdit())
+            {
+                return;
+            }
+
+            // Saving an open task editor can replace the selected task instance.
+            TodoList list = store.Lists.Find(source => source.Items.Any(task => task.Id == selected.Id));
+            if (list == null)
+            {
+                return;
+            }
+            TodoItem parent = list.Items.Find(task => task.Id == selected.Id);
+            TodoSubtask subtask = new TodoSubtask { Title = L10n.Get(TextId.NewSubtask), Description = String.Empty };
+            parent.Subtasks.Add(subtask);
+            if (!TrySaveData(store, delegate { parent.Subtasks.Remove(subtask); }))
+            {
+                return;
+            }
+            tasksWithExpandedSubtasks.Add(parent.Id);
+            LoadTasks();
+            if (!tasksListBox.Items.Contains(parent))
+            {
+                listsListBox.SelectedItem = list;
+            }
+            SelectTask(parent, subtask);
             SetTaskDetailsVisibility(true);
             taskDetailsPanel.BeginEdit(true);
         }

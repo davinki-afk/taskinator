@@ -97,6 +97,8 @@
   <text key="Description">Сипаттама</text>
   <text key="Subtasks">Ішкі тапсырмалар</text>
   <text key="SubtaskTitle">Ішкі тапсырманың атауы</text>
+  <text key="AddSubtask">Ішкі тапсырма қосу</text>
+  <text key="NewSubtask">Жаңа ішкі тапсырма</text>
   <text key="EditSubtask">Ішкі тапсырманы өңдеу</text>
   <text key="DeleteSubtask">Ішкі тапсырманы жою</text>
   <text key="ConfirmDeleteSubtask">«{0}» ішкі тапсырмасы жойылсын ба?</text>
