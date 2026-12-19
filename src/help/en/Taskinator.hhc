@@ -8,6 +8,10 @@
     <param name="Local" value="overview.htm">
   </object></li>
   <li><object type="text/sitemap">
+    <param name="Name" value="Widgets">
+    <param name="Local" value="widgets.htm">
+  </object></li>
+  <li><object type="text/sitemap">
     <param name="Name" value="Settings">
     <param name="Local" value="settings.htm">
   </object>

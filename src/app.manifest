@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
-  <assemblyIdentity version="1.3.0.0" name="Taskinator.app" />
+  <assemblyIdentity version="1.4.0.0" name="Taskinator.app" />
   <description>Taskinator</description>
   <dependency>
     <dependentAssembly>

@@ -11,6 +11,10 @@
     <param name="Local" value="overview.htm">
   </object></li>
   <li><object type="text/sitemap">
+    <param name="Name" value="Віджэты">
+    <param name="Local" value="widgets.htm">
+  </object></li>
+  <li><object type="text/sitemap">
     <param name="Name" value="Налады">
     <param name="Local" value="settings.htm">
   </object>
