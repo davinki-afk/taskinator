@@ -1390,7 +1390,7 @@ namespace Taskinator
             }
 
             int nameRight = e.Bounds.Right - 4;
-            string count = list == null ? String.Empty
+            string count = list == null ? GetMetaTasks(store.Lists, ((MetaList)row).Caption, taskViewDate).Count().ToString()
                 : list.GetCountText(store.CountOnlyIncompleteTasks, store.ShowSeparateSubtaskCount);
             if (count.Length > 0)
             {
@@ -2050,6 +2050,16 @@ namespace Taskinator
         // Updates task completion states, saves them, and refreshes the list.
         private void SetTasksComplete(TodoItem[] selected, bool complete)
         {
+            if (taskDetailsPanel.EditingTask != null && selected.Contains(taskDetailsPanel.EditingTask))
+            {
+                // Finish the draft before changing completion, since the task may disappear from a filtered view.
+                HashSet<string> ids = new HashSet<string>(selected.Select(task => task.Id));
+                if (!TryFinishPanelEdit())
+                {
+                    return;
+                }
+                selected = store.Lists.SelectMany(list => list.Items).Where(task => ids.Contains(task.Id)).ToArray();
+            }
             TodoItem[] changed = selected.Where(item => item.IsComplete != complete).ToArray();
             if (changed.Length == 0)
             {

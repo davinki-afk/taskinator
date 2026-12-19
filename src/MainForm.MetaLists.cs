@@ -104,6 +104,8 @@ namespace Taskinator
             IEnumerable<TodoItem> tasks = lists.SelectMany(list => list.Items);
             switch (view)
             {
+                case TextId.MetaAllTasks:
+                    return tasks.Where(task => !task.IsComplete);
                 case TextId.MetaCompletedTasks:
                     return tasks.Where(task => task.IsComplete);
                 case TextId.MetaToday:
@@ -122,7 +124,7 @@ namespace Taskinator
             DateTime end = start.AddDays(days);
             return tasks.Where(task =>
             {
-                if (!task.ReminderUtc.HasValue)
+                if (task.IsComplete || !task.ReminderUtc.HasValue)
                 {
                     return false;
                 }
@@ -134,10 +136,15 @@ namespace Taskinator
         // Reloads the active date-based view when the local date changes.
         private void RefreshDatedMetaList()
         {
-            MetaList metaList = CurrentMetaList;
-            if (metaList == null || (metaList.Caption != TextId.MetaToday && metaList.Caption != TextId.MetaThisWeek) ||
-                taskViewDate == DateTime.Today || draggedRow != null)
+            if (taskViewDate == DateTime.Today || draggedRow != null)
             {
+                return;
+            }
+            MetaList metaList = CurrentMetaList;
+            if (metaList == null || (metaList.Caption != TextId.MetaToday && metaList.Caption != TextId.MetaThisWeek))
+            {
+                taskViewDate = DateTime.Today;
+                listsListBox.Invalidate();
                 return;
             }
 
