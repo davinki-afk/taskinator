@@ -13,7 +13,7 @@
     <TargetFrameworkProfile></TargetFrameworkProfile>
     <FileAlignment>512</FileAlignment>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <ApplicationIcon>taskinator.ico</ApplicationIcon>
+    <ApplicationIcon>..\installer\taskinator.ico</ApplicationIcon>
     <BuildWin32xxTheme Condition="'$(BuildWin32xxTheme)' == '' and Exists('$(VCTargetsPath)\Microsoft.Cpp.targets')">true</BuildWin32xxTheme>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
@@ -77,7 +77,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="app.manifest" />
-    <EmbeddedResource Include="taskinator.ico">
+    <EmbeddedResource Include="..\installer\taskinator.ico">
       <LogicalName>Taskinator.taskinator.ico</LogicalName>
     </EmbeddedResource>
     <Content Include="lang\*.xml">

@@ -44,6 +44,9 @@ Name: "{app}\sounds\.imported"; Permissions: users-modify
 [Files]
 Source: "Taskinator\Taskinator.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "Taskinator\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
+Source: "Taskinator\Win32xxTheme.x86.dll"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
+Source: "Taskinator\Win32xxTheme.x64.dll"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
+Source: "Taskinator\Win32xx-License.txt"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
 Source: "Taskinator\help\ru\Taskinator.chm"; DestDir: "{app}\help\ru"; Flags: ignoreversion
 Source: "Taskinator\help\en\Taskinator.chm"; DestDir: "{app}\help\en"; Flags: ignoreversion
 Source: "Taskinator\help\uk\Taskinator.chm"; DestDir: "{app}\help\uk"; Flags: ignoreversion

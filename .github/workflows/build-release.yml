@@ -1,0 +1,126 @@
+name: Build Taskinator
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version (e.g. 1.2 or 1.2.1)'
+        required: true
+        default: '1.2'
+        type: string
+      native_theme:
+        description: 'Include Win32++ theme DLLs for Windows 7 and later'
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    env:
+      RELEASE_VERSION: ${{ inputs.version }}
+      BUILD_NATIVE_THEME: ${{ inputs.native_theme }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set release version
+        shell: pwsh
+        run: |
+          $version = $env:RELEASE_VERSION
+          if ($version -notmatch '^(0|[1-9][0-9]{0,4})(\.(0|[1-9][0-9]{0,4})){1,3}$') {
+            throw 'Enter a version with two to four numeric components (e.g. 1.2 or 1.2.1).'
+          }
+          $parts = @($version.Split('.') | ForEach-Object { [int]$_ })
+          if ($parts | Where-Object { $_ -gt 65534 }) {
+            throw 'Each version component must be at most 65534.'
+          }
+          $fileVersion = (@($parts + @(0, 0, 0, 0)) | Select-Object -First 4) -join '.'
+
+          $program = Get-Content src/Program.cs -Raw
+          $program = $program -replace 'const string AppVersion = "[^"]+";', "const string AppVersion = `"$version`";"
+          $program = $program.Replace('Taskinator.Program.AppVersion + ".0.0"', ('"' + $fileVersion + '"'))
+          Set-Content src/Program.cs -Value $program -Encoding utf8 -NoNewline
+
+          $manifest = Get-Content src/app.manifest -Raw
+          $manifest = $manifest -replace 'version="[^"]+" name="Taskinator.app"', "version=`"$fileVersion`" name=`"Taskinator.app`""
+          Set-Content src/app.manifest -Value $manifest -Encoding utf8 -NoNewline
+
+          $installer = Get-Content installer/Taskinator.iss -Raw
+          $installer = $installer -replace '(?m)^AppVersion=[^\r\n]+', "AppVersion=$version"
+          $installer = $installer -replace '(?m)^VersionInfoVersion=[^\r\n]+', "VersionInfoVersion=$fileVersion"
+          $installer = $installer -replace '(?m)^VersionInfoTextVersion=[^\r\n]+', "VersionInfoTextVersion=$version"
+          $installer = $installer -replace '(?m)^OutputBaseFilename=[^\r\n]+', "OutputBaseFilename=Taskinator-$version-Setup"
+          Set-Content installer/Taskinator.iss -Value $installer -Encoding utf8BOM -NoNewline
+
+          "FILE_VERSION=$fileVersion" >> $env:GITHUB_ENV
+
+      - uses: microsoft/setup-msbuild@v2
+
+      - name: Download .NET Framework 4.0 reference assemblies
+        shell: pwsh
+        run: |
+          $package = 'microsoft.netframework.referenceassemblies.net40'
+          $archive = Join-Path $env:RUNNER_TEMP 'net40.zip'
+          $directory = Join-Path $env:RUNNER_TEMP 'net40'
+          Invoke-WebRequest "https://api.nuget.org/v3-flatcontainer/$package/1.0.3/$package.1.0.3.nupkg" -OutFile $archive
+          Expand-Archive $archive -DestinationPath $directory
+          $referenceRoot = Join-Path $directory 'build'
+          if (-not (Test-Path "$referenceRoot\.NETFramework\v4.0\mscorlib.dll")) {
+            throw 'Missing .NET Framework 4.0 reference assemblies.'
+          }
+          "REFERENCE_ROOT=$referenceRoot" >> $env:GITHUB_ENV
+
+      - name: Compile Taskinator
+        shell: pwsh
+        run: |
+          msbuild src/Taskinator.csproj /t:Rebuild /p:Configuration=Release /p:Platform=AnyCPU `
+            "/p:BuildWin32xxTheme=$env:BUILD_NATIVE_THEME" "/p:TargetFrameworkRootPath=$env:REFERENCE_ROOT"
+          if ($LASTEXITCODE -ne 0) { throw 'MSBuild failed.' }
+          $exe = Get-Item src\bin\Release\Taskinator.exe
+          if ($exe.VersionInfo.FileVersion -ne $env:FILE_VERSION) {
+            throw "Unexpected application file version: $($exe.VersionInfo.FileVersion)"
+          }
+
+      - name: Install Inno Setup 5.6.1 (Unicode)
+        shell: pwsh
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP 'innosetup-5.6.1-unicode.exe'
+          $directory = Join-Path $env:RUNNER_TEMP 'InnoSetup5'
+          Invoke-WebRequest 'https://files.jrsoftware.org/is/5/innosetup-5.6.1-unicode.exe' -OutFile $installer
+          $expected = '27D49E9BC769E9D1B214C153011978DB90DC01C2ACD1DDCD9ED7B3FE3B96B538'
+          if ((Get-FileHash $installer -Algorithm SHA256).Hash -ne $expected) {
+            throw 'Inno Setup download checksum mismatch.'
+          }
+          $process = Start-Process $installer -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$directory`"" -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw 'Inno Setup installation failed.' }
+          "ISCC=$directory\ISCC.exe" >> $env:GITHUB_ENV
+
+      - name: Create distribution packages
+        shell: pwsh
+        run: |
+          $name = "Taskinator-$env:RELEASE_VERSION"
+          New-Item -ItemType Directory -Path dist, InstallerKit, InstallerKit\Taskinator | Out-Null
+          $app = 'InstallerKit\Taskinator'
+          Copy-Item src\bin\Release\Taskinator.exe, LICENSE -Destination $app
+          Copy-Item src\bin\Release\lang, src\bin\Release\icons, src\bin\Release\sounds, src\bin\Release\help -Destination $app -Recurse
+          if ($env:BUILD_NATIVE_THEME -eq 'true') {
+            Copy-Item src\bin\Release\Win32xxTheme.x86.dll, src\bin\Release\Win32xxTheme.x64.dll, src\bin\Release\Win32xx-License.txt -Destination $app
+          }
+
+          Compress-Archive -Path "$app\*" -DestinationPath "dist\$name-Release.zip"
+          Copy-Item installer/Taskinator.iss, installer/taskinator.ico, installer/wizarddv.bmp, installer/minidv.bmp -Destination InstallerKit
+          Compress-Archive -Path 'InstallerKit\*' -DestinationPath "dist\$name-InstallerKit.zip"
+
+          & $env:ISCC 'InstallerKit\Taskinator.iss'
+          if ($LASTEXITCODE -ne 0) { throw 'Inno Setup compilation failed.' }
+          Copy-Item "InstallerKit\Output\$name-Setup.exe" -Destination dist
+
+      - name: Upload release files
+        uses: actions/upload-artifact@v4
+        with:
+          name: Taskinator-${{ inputs.version }}
+          path: dist/*
+          if-no-files-found: error

@@ -35,7 +35,7 @@ Closing the window keeps Taskinator running in the notification area. Double-cli
 | C# and .NET Framework 4.0 | Main application. `System.Core` provides LINQ, while `System.Xml` and `XmlSerializer` handle data storage and exchange. The project includes its own CSV handling code. |
 | Windows Forms (`System.Windows.Forms`) and GDI+ (`System.Drawing`) | Windows, editors, the notification area icon, and interface rendering. |
 | Win32 API | WAV playback through `winmm.dll` and Windows integration, including bringing an existing app window to the foreground. |
-| Win32++ 9.6.1 | Optional C++ library by David Nash for the toolbar gradient. The project includes the headers and license. On Windows 7 and later, Taskinator uses a DLL that matches the process architecture if one is available. Otherwise, GDI+ draws the gradient. [Native module documentation](native/README.md) |
+| Win32++ 9.6.1 | Optional C++ library by David Nash for the toolbar gradient. The project includes the headers and license. On Windows 7 and later, Taskinator uses a DLL that matches the process architecture if one is available. Otherwise, GDI+ draws the gradient. [Native module documentation](src/native/README.md) |
 | Microsoft HTML Help Workshop and Inno Setup | Compile the CHM help files and package the installer, respectively. |
 
 The main application uses standard .NET Framework assemblies and builds without NuGet packages.
@@ -55,31 +55,44 @@ Taskinator requires the full version of **.NET Framework 4.0** or a later **4.x*
 
 ### Build the application
 
-On Windows, install MSBuild, a C# compiler, and the **.NET Framework 4.0** development tools with reference assemblies, such as those included with Visual Studio 2010. Open [Taskinator.sln](../Taskinator.sln) and build the `Release` configuration. You can also run the following command from the solution directory in a Visual Studio Developer Command Prompt.
+On Windows, install MSBuild, a C# compiler, and the **.NET Framework 4.0** development tools with reference assemblies, such as those included with Visual Studio 2010. Open [Taskinator.sln](src/Taskinator.sln) and build the `Release` configuration. You can also run the following command from the repository root in a Visual Studio Developer Command Prompt.
 
 ```bat
-msbuild Taskinator\Taskinator.csproj /p:Configuration=Release /p:Platform=AnyCPU /p:BuildWin32xxTheme=false
+msbuild src\Taskinator.csproj /p:Configuration=Release /p:Platform=AnyCPU /p:BuildWin32xxTheme=false
 ```
 
-Run `Taskinator\bin\Release\Taskinator.exe`. For a debug build, replace `Release` with `Debug`. If you move the app, copy the entire output directory so the `icons`, `lang`, `sounds`, and `help` folders stay next to the executable. The build copies the precompiled CHM files automatically. If you edit the help source, rebuild `Taskinator.hhp` for the relevant language in HTML Help Workshop before building the app.
+Run `src\bin\Release\Taskinator.exe`. For a debug build, replace `Release` with `Debug`. If you move the app, copy the entire output directory so the `icons`, `lang`, `sounds`, and `help` folders stay next to the executable. The build copies the precompiled CHM files automatically. If you edit the help source, rebuild `Taskinator.hhp` for the relevant language in HTML Help Workshop before building the app.
 
 ### Build with Win32++
 
-The native module also requires the x86 and x64 C++ build tools and the Windows SDK. Run the following command from the solution directory in a Visual Studio Developer Command Prompt.
+The native module also requires the x86 and x64 C++ build tools and the Windows SDK. Run the following command from the repository root in a Visual Studio Developer Command Prompt.
 
 ```bat
-msbuild Taskinator\Taskinator.csproj /p:Configuration=Release /p:Platform=AnyCPU /p:BuildWin32xxTheme=true
+msbuild src\Taskinator.csproj /p:Configuration=Release /p:Platform=AnyCPU /p:BuildWin32xxTheme=true
 ```
 
 The output directory will contain `Win32xxTheme.x86.dll`, `Win32xxTheme.x64.dll`, and `Win32xx-License.txt`.
 
 ### Build the installer
 
-Build the app in the `Release` configuration. Open a command prompt in the directory containing `Taskinator.csproj` and update the `Taskinator` folder that the installer script uses as its source. Run the **Inno Setup 5.6.1 (Unicode)** compiler. Specify the full path to `ISCC.exe` if it is missing from `PATH`.
+Build the app in the `Release` configuration. Open a command prompt in the repository root and copy the build output and license into `installer/Taskinator`, which the installer script uses as its source. Run the **Inno Setup 5.6.1 (Unicode)** compiler. Specify the full path to `ISCC.exe` if it is missing from `PATH`.
 
 ```bat
-xcopy bin\Release Taskinator /E /I /Y
-ISCC.exe Taskinator.iss
+xcopy src\bin\Release installer\Taskinator /E /I /Y
+copy /Y LICENSE installer\Taskinator\LICENSE
+ISCC.exe installer\Taskinator.iss
 ```
 
-The installer is written to `Output\Taskinator-Setup.exe`. The script packages the executable, icons, translations, default sounds, and CHM help files. To distribute a build with the Win32++ DLLs, you can ship the entire MSBuild output directory.
+The installer is written to `installer\Output\Taskinator-Setup.exe`. The script packages the executable, icons, translations, default sounds, and CHM help files. The installer also includes the Win32++ DLLs and their license when they are present in the source directory.
+
+### Build release packages with GitHub Actions
+
+Open **Actions → Build Taskinator → Run workflow**, select the source branch and enter the release version (for example, `1.2` or `1.2.1`). Enable `native_theme` to include the x86 and x64 Win32++ DLLs for Windows 7 and later. Leave it disabled for the Windows XP SP3 build.
+
+Download the `Taskinator-<version>` artifact from the completed workflow run. It contains:
+
+- `Taskinator-<version>-Setup.exe` — the Windows installer.
+- `Taskinator-<version>-Release.zip` — the ready-to-run application, containing the executable, resources, help and license.
+- `Taskinator-<version>-InstallerKit.zip` — the compiled application in the `Taskinator` directory, the versioned Inno Setup script and installer artwork. Extract it and compile `Taskinator.iss` with Inno Setup 5.6.1 (Unicode) to rebuild the installer.
+
+The workflow applies the selected version to the application, Windows manifest, installer and package filenames.
