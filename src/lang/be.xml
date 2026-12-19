@@ -76,6 +76,8 @@
   <text key="MoveToList">Перанесці ў спіс</text>
   <text key="Tasks">Задачы</text>
   <text key="OpenTaskinator">Адкрыць Taskinator</text>
+  <text key="AddWidget">Дадаць віджэт</text>
+  <text key="WidgetAlwaysOnTop">Па-над усімі вокнамі</text>
   <text key="Exit">Выхад</text>
   <text key="ListName">Назва спіса</text>
   <text key="ConfirmDeleteList">Выдаліць спіс «{0}» разам з усімі задачамі?</text>

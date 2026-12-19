@@ -21,6 +21,7 @@ namespace Taskinator
         private readonly int taskDetailsWidth;
         private readonly string toolbarDock;
         private readonly int toolbarOffset;
+        private readonly List<WidgetSettings> widgets;
         private readonly CheckBox taskDescriptionsCheckBox;
         private readonly CheckBox taskSubtaskProgressCheckBox;
         private readonly CheckBox taskTagsCheckBox;
@@ -60,6 +61,7 @@ namespace Taskinator
             taskDetailsWidth = store.TaskDetailsWidth;
             toolbarDock = store.ToolbarDock;
             toolbarOffset = store.ToolbarOffset;
+            widgets = store.Widgets;
             shortcuts = KeyboardShortcuts.Load(store);
             Text = L10n.Get(TextId.Settings);
             Font = new Font("Tahoma", 8.25F);
@@ -390,6 +392,7 @@ namespace Taskinator
                 TaskDetailsWidth = taskDetailsWidth,
                 ToolbarDock = toolbarDock,
                 ToolbarOffset = toolbarOffset,
+                Widgets = widgets,
                 ToolbarDisplay = (ToolbarDisplayMode)toolbarDisplayComboBox.SelectedIndex,
                 ShowTaskDescriptions = taskDescriptionsCheckBox.Checked,
                 ShowTaskSubtaskProgress = taskSubtaskProgressCheckBox.Checked,

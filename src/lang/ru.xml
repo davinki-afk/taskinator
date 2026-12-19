@@ -76,6 +76,8 @@
   <text key="MoveToList">Перенести в список</text>
   <text key="Tasks">Задачи</text>
   <text key="OpenTaskinator">Открыть Taskinator</text>
+  <text key="AddWidget">Добавить виджет</text>
+  <text key="WidgetAlwaysOnTop">Поверх всех окон</text>
   <text key="Exit">Выход</text>
   <text key="ListName">Название списка</text>
   <text key="ConfirmDeleteList">Удалить список «{0}» вместе со всеми задачами?</text>

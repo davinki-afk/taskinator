@@ -76,6 +76,8 @@
   <text key="MoveToList">Move to list</text>
   <text key="Tasks">Tasks</text>
   <text key="OpenTaskinator">Open Taskinator</text>
+  <text key="AddWidget">Add widget</text>
+  <text key="WidgetAlwaysOnTop">Always on top</text>
   <text key="Exit">Exit</text>
   <text key="ListName">List name</text>
   <text key="ConfirmDeleteList">Delete “{0}” and all its tasks?</text>

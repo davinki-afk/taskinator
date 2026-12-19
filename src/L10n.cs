@@ -101,6 +101,8 @@ namespace Taskinator
         MoveToList,
         Tasks,
         OpenTaskinator,
+        AddWidget,
+        WidgetAlwaysOnTop,
         Exit,
         ListName,
         ConfirmDeleteList,

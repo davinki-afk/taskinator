@@ -76,6 +76,8 @@
   <text key="MoveToList">Тізімге жылжыту</text>
   <text key="Tasks">Тапсырмалар</text>
   <text key="OpenTaskinator">Taskinator-ды ашу</text>
+  <text key="AddWidget">Виджет қосу</text>
+  <text key="WidgetAlwaysOnTop">Барлық терезенің үстінде</text>
   <text key="Exit">Шығу</text>
   <text key="ListName">Тізім атауы</text>
   <text key="ConfirmDeleteList">«{0}» тізімі барлық тапсырмасымен бірге жойылсын ба?</text>

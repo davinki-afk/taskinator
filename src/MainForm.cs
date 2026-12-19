@@ -627,6 +627,7 @@ namespace Taskinator
 
             Text = L10n.Get(TextId.WindowTitle);
             trayOpenItem.Text = L10n.Get(TextId.OpenTaskinator);
+            trayAddWidgetItem.Text = L10n.Get(TextId.AddWidget);
             trayExitItem.Text = L10n.Get(TextId.Exit);
             listColumnTitleLabel.Text = L10n.Get(TextId.Lists);
             listsListBox.AccessibleName = listColumnTitleLabel.Text;
@@ -830,6 +831,7 @@ namespace Taskinator
 
             trayIcon.Visible = true;
             reminderTimer.Start();
+            RestoreWidgets();
             if (!startHidden)
             {
                 Application.Run(this);
@@ -918,6 +920,7 @@ namespace Taskinator
             trayExitItem = new ToolStripMenuItem { Image = ListIconCatalog.GetImage("door-open-out.png") };
             trayExitItem.Click += ExitFromTray_Click;
             trayMenu.Items.Add(trayOpenItem);
+            InitializeWidgetMenu();
             trayMenu.Items.Add(trayExitItem);
             trayIcon.Icon = Icon;
             trayIcon.Text = Program.AppName;
@@ -1432,7 +1435,7 @@ namespace Taskinator
             }
 
             int nameRight = e.Bounds.Right - 4;
-            string count = list == null ? GetMetaTasks(store.Lists, ((MetaList)row).Caption, taskViewDate).Count().ToString()
+            string count = list == null ? TodoList.FormatCount(GetMetaTasks(store.Lists, ((MetaList)row).Caption, taskViewDate).Count(), 0, false)
                 : list.GetCountText(store.CountOnlyIncompleteTasks, store.ShowSeparateSubtaskCount);
             if (count.Length > 0)
             {
@@ -1618,6 +1621,7 @@ namespace Taskinator
             int index = store.Lists.IndexOf(list);
             store.Lists.Remove(list);
             expandedCompletedLists.Remove(list.Id);
+            RemoveWidgetsForList(list.Id);
             SaveData();
             string nextListId = null;
             if (store.Lists.Count > 0)
@@ -1923,6 +1927,14 @@ namespace Taskinator
             {
                 return null;
             }
+            TodoItem updated = ReadTaskEditor(item, editor);
+            int index = list.Items.IndexOf(item);
+            list.Items[index] = updated;
+            return TrySaveData(store, delegate { list.Items[index] = item; }) ? updated : null;
+        }
+
+        private TodoItem ReadTaskEditor(TodoItem item, TaskEditorForm editor)
+        {
             List<string> tags = editor.TagIds;
             tags.RemoveAll(id => !store.Tags.Any(tag => tag.Id == id));
             TodoItem updated = item.WithTags(tags);
@@ -1932,9 +1944,7 @@ namespace Taskinator
             updated.TitleColorIndex = editor.TitleColorIndex;
             updated.IsComplete = editor.IsComplete;
             ReminderSchedule.Update(updated, editor.ReminderUtc, editor.ReminderAdvanceMinutes);
-            int index = list.Items.IndexOf(item);
-            list.Items[index] = updated;
-            return TrySaveData(store, delegate { list.Items[index] = item; }) ? updated : null;
+            return updated;
         }
 
         // Deletes the selected tasks or delegates deletion to the selected subtask.
@@ -2090,7 +2100,7 @@ namespace Taskinator
         }
 
         // Updates task completion states, saves them, and refreshes the list.
-        private void SetTasksComplete(TodoItem[] selected, bool complete)
+        private void SetTasksComplete(TodoItem[] selected, bool complete, bool preserveMainSelection = false)
         {
             if (taskDetailsPanel.EditingTask != null && selected.Contains(taskDetailsPanel.EditingTask))
             {
@@ -2125,15 +2135,22 @@ namespace Taskinator
                 return;
             }
 
-            LoadTasks();
-            RestoreTaskSelection(selected, top);
+            if (preserveMainSelection)
+            {
+                RefreshMainTasksPreservingSelection();
+            }
+            else
+            {
+                LoadTasks();
+                RestoreTaskSelection(selected, top);
+            }
             if (complete)
             {
                 if (!store.MuteNonReminderSounds)
                 {
                     SoundPacks.Play(store.SoundFolder, SoundPacks.TaskCompleteFile);
                 }
-                if (selected.Length == 1)
+                if (!preserveMainSelection && selected.Length == 1)
                 {
                     int nextRow = Math.Min(previousIndex, tasksListBox.Items.Count - 1);
                     if (nextRow >= 0)
@@ -2290,7 +2307,6 @@ namespace Taskinator
             {
                 storage.Save(value);
                 detailsPreferencesTimer.Stop();
-                return true;
             }
             catch (Exception exception)
             {
@@ -2306,6 +2322,8 @@ namespace Taskinator
                     MessageBoxIcon.Error);
                 return false;
             }
+            QueueWidgetRefresh();
+            return true;
         }
 
         // Hides the window on a normal close and saves data when the application exits.
@@ -2333,6 +2351,7 @@ namespace Taskinator
             if (disposeResources)
             {
                 resourcesDisposed = true;
+                DisposeWidgets();
                 reminderTimer.Dispose();
                 detailsPreferencesTimer.Dispose();
                 trayIcon.Dispose();

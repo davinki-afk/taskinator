@@ -50,6 +50,9 @@
     <Compile Include="MainForm.MetaLists.cs">
       <DependentUpon>MainForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="MainForm.Widgets.cs">
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="FormPreloader.cs" />
     <Compile Include="KeyboardShortcuts.cs" />
     <Compile Include="L10n.cs" />
@@ -74,6 +77,7 @@
     <Compile Include="TodoCsv.cs" />
     <Compile Include="Win32xxTheme.cs" />
     <Compile Include="WindowsStartup.cs" />
+    <Compile Include="WidgetForm.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="app.manifest" />

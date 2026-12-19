@@ -124,6 +124,12 @@ namespace Taskinator
             {
                 store.Tags = new List<TodoTag>();
             }
+            if (store.Widgets == null)
+            {
+                store.Widgets = new List<WidgetSettings>();
+            }
+            store.Widgets.RemoveAll(widget => widget == null || String.IsNullOrEmpty(widget.ListId) ||
+                !store.Lists.Any(list => list.Id == widget.ListId));
             foreach (TodoList list in store.Lists)
             {
                 foreach (TodoItem task in list.Items)

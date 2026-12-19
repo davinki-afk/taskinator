@@ -26,6 +26,7 @@ namespace Taskinator
         {
             Lists = new List<TodoList>();
             Tags = new List<TodoTag>();
+            Widgets = new List<WidgetSettings>();
             ShortcutOverrides = new List<ShortcutBinding>();
             Language = "ru";
             Theme = ThemeStyle.DefaultKey;
@@ -48,6 +49,7 @@ namespace Taskinator
 
         public List<TodoList> Lists { get; set; }
         public List<TodoTag> Tags { get; set; }
+        public List<WidgetSettings> Widgets { get; set; }
         [DefaultValue("ru")]
         public string Language { get; set; }
         [DefaultValue(ThemeStyle.DefaultKey)]
@@ -98,6 +100,11 @@ namespace Taskinator
         public bool ShouldSerializeShortcutOverrides()
         {
             return ShortcutOverrides.Count != 0;
+        }
+
+        public bool ShouldSerializeWidgets()
+        {
+            return Widgets.Count != 0;
         }
 
         // Merges missing tags, lists, and tasks from another store by ID.
@@ -154,6 +161,24 @@ namespace Taskinator
                 }
             }
         }
+    }
+
+    [Serializable]
+    public class WidgetSettings
+    {
+        public WidgetSettings()
+        {
+            Width = 320;
+            Height = 350;
+        }
+
+        public string ListId { get; set; }
+        public int X { get; set; }
+        public int Y { get; set; }
+        public int Width { get; set; }
+        public int Height { get; set; }
+        [DefaultValue(false)]
+        public bool AlwaysOnTop { get; set; }
     }
 
     [Serializable]
